@@ -1846,11 +1846,122 @@
     .bg-msg { font-family: var(--mono); font-size: .72rem; min-height: 1.4em; color: var(--fg); margin: 0; }
     @media (prefers-reduced-motion: reduce) { .bg-cell.bug { animation: none; } }
 
+    /* ---------- lab: hotfix puzzle ---------- */
+    .hf-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--muted);
+    }
+    .hf-bar b { color: var(--fg); font-weight: 600; }
+    .hf-code {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-height: 116px;
+    }
+    .hf-line {
+      display: grid;
+      grid-template-columns: 2.4em minmax(0, 1fr);
+      width: 100%;
+      padding: 6px 10px 6px 0;
+      font-family: var(--mono);
+      font-size: .74rem;
+      line-height: 1.5;
+      text-align: left;
+      color: var(--fg);
+      background: var(--bg-3);
+      border: 1px solid transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .hf-line .n { color: var(--muted); text-align: right; padding-right: .8em; user-select: none; }
+    .hf-line .c { white-space: pre-wrap; word-break: break-word; }
+    .hf-line:hover:not([disabled]) { border-color: var(--line); }
+    .hf-line:focus-visible { outline: 2px solid var(--acid); outline-offset: 1px; }
+    .hf-line[disabled] { cursor: default; }
+    .hf-line.wrong .c { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--warn); }
+    .hf-line.right { border-color: var(--acid); background: rgba(204, 255, 0, .1); }
+    html[data-theme="light"] .hf-line.right { background: #f1f7c8; border-color: #4f6a00; }
+    .hf-msg {
+      font-family: var(--mono);
+      font-size: .72rem;
+      line-height: 1.5;
+      min-height: 3.2em;
+      margin: 0;
+      color: var(--fg);
+    }
+    .hf-msg .why { color: var(--muted); }
+    .hf-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hf-skip {
+      padding: 0 14px;
+      min-height: 36px;
+      font-family: var(--mono);
+      font-size: .66rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--fg);
+      background: transparent;
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .hf-skip:hover:not([disabled]) { border-color: var(--acid); }
+    .hf-skip[disabled] { color: var(--muted); cursor: default; }
+
+    /* ---------- lab: call stack ---------- */
+    .cs-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--muted);
+    }
+    .cs-bar b { color: var(--fg); font-weight: 600; }
+    .cs-stage {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      overflow: hidden;
+      background: var(--bg-3);
+      background-image: repeating-linear-gradient(to top, transparent 0 19px, var(--ghost) 19px 20px);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .cs-stage:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
+    .cs-tower { position: absolute; inset: 0; }
+    .cs-block {
+      position: absolute;
+      height: 20px;
+      background: var(--acid);
+      box-shadow: inset 0 0 0 1px rgba(10, 10, 11, .28);
+    }
+    .cs-block.base { background: var(--muted); }
+    .cs-block.moving { background: var(--violet); }
+    html[data-theme="light"] .cs-block { background: #c3e600; box-shadow: inset 0 0 0 1px rgba(20, 20, 15, .3); }
+    html[data-theme="light"] .cs-block.base { background: var(--muted); }
+    html[data-theme="light"] .cs-block.moving { background: var(--violet); }
+    .cs-block.perfect { box-shadow: inset 0 0 0 2px var(--fg); }
+    .cs-msg {
+      font-family: var(--mono);
+      font-size: .72rem;
+      line-height: 1.5;
+      min-height: 3.2em;
+      margin: 0;
+      color: var(--fg);
+    }
+
     @media (pointer: coarse) {
       .chip,
       .dm-btn,
       .node,
       .qchips button,
+      .hf-line,
+      .hf-skip,
       .bg-cell { min-height: 44px; }
     }
 
@@ -2133,6 +2244,35 @@
             <p class="bg-msg" id="bg-msg" aria-live="polite">Bugs pop up in the grid. Tap them before they hide.</p>
             <button class="dm-btn" id="bg-start" type="button">Start</button>
             <p class="demo-note">Best score is saved only in this browser. Nothing is sent anywhere.</p>
+          </article>
+
+          <article class="demo" id="demo-hotfix">
+            <header class="demo-head">
+              <h3>Hotfix</h3>
+              <span class="demo-tag mono">Puzzle / 60 seconds</span>
+            </header>
+            <div class="hf-bar mono"><span>Time <b id="hf-time">60</b></span><span>Fixed <b id="hf-fixed">0</b></span><span>Best <b id="hf-best">0</b></span></div>
+            <div class="hf-code" id="hf-code"></div>
+            <p class="hf-msg" id="hf-msg" aria-live="polite">Tap Start, then tap the line that has the bug.</p>
+            <div class="hf-actions">
+              <button class="dm-btn" id="hf-start" type="button">Start</button>
+              <button class="hf-skip" id="hf-skip" type="button">Skip, minus 5s</button>
+            </div>
+            <p class="demo-note">Real snippets, one planted bug each. A wrong tap costs 3 seconds. Best is saved only in this browser.</p>
+          </article>
+
+          <article class="demo" id="demo-stack">
+            <header class="demo-head">
+              <h3>Call Stack</h3>
+              <span class="demo-tag mono">Game / stack the frames</span>
+            </header>
+            <div class="cs-bar mono"><span>Frames <b id="cs-frames">0</b></span><span>Best <b id="cs-best">0</b></span></div>
+            <div class="cs-stage" id="cs-stage" tabindex="0" role="button" aria-label="Call Stack game: tap when the moving frame lines up">
+              <div class="cs-tower" id="cs-tower"></div>
+            </div>
+            <p class="cs-msg" id="cs-msg" aria-live="polite">Tap the stage when the frame lines up. Miss the edge and the stack overflows.</p>
+            <button class="dm-btn" id="cs-start" type="button">Start</button>
+            <p class="demo-note">Each frame is one call. A perfect drop gives a little width back. Best is saved only in this browser.</p>
           </article>
 
         </div>
@@ -2860,7 +3000,7 @@
       print('<div><span class="p">$ </span>' + esc(cmd) + '</div>');
       var c = cmd.toLowerCase().replace(/\s+/g, ' ');
       if (c === 'clear') { termOut.innerHTML = ''; return; }
-      if (c === 'help') print('<div class="m">whoami · skills · projects · contact · ls · cat about.txt · date · clear\nfun: neofetch · coffee · joke · fortune · matrix · play · hire me\n(there are a few hidden ones too)</div>');
+      if (c === 'help') print('<div class="m">whoami · skills · projects · contact · ls · cat about.txt · date · clear\nfun: neofetch · coffee · joke · fortune · matrix · hire me\ngames: bugsquash · hotfix · stack\n(there are a few hidden ones too)</div>');
       else if (c === 'whoami') print('<div>' + esc(DATA.whoami) + '</div>');
       else if (c === 'skills') print('<div>' + esc(DATA.skills) + '</div>');
       else if (c === 'projects') print(DATA.projects.map(function (p) { return '<div>' + esc(p) + '</div>'; }).join(''));
@@ -2879,9 +3019,11 @@
       else if (c === 'rm -rf /' || c === 'rm -rf *') print('<div class="m">nice try. nothing here is deletable, it is all in your browser tab.</div>');
       else if (c === 'exit') print('<div class="m">there is no escape. try scrolling down.</div>');
       else if (c === 'ping' || c === 'ping anaswin') print('<div>64 bytes from anaswin: replied in under a day, usually</div>');
-      else if (c === 'game' || c === 'play') { $('#demo-bugs').scrollIntoView({ behavior: 'smooth', block: 'center' }); print('<div class="p">starting Bug Squash. hit Start.</div>'); }
+      else if (c === 'game' || c === 'play' || c === 'bugsquash') { $('#demo-bugs').scrollIntoView({ behavior: 'smooth', block: 'center' }); print('<div class="p">starting Bug Squash. hit Start.</div>'); }
+      else if (c === 'hotfix') { $('#demo-hotfix').scrollIntoView({ behavior: 'smooth', block: 'center' }); print('<div class="p">loading Hotfix. hit Start.</div>'); }
+      else if (c === 'stack' || c === 'callstack' || c === 'call stack') { $('#demo-stack').scrollIntoView({ behavior: 'smooth', block: 'center' }); print('<div class="p">loading Call Stack. tap the stage.</div>'); }
       else if (c === 'python' || c === 'python3') print('<div>import this\nThe Zen of Python: Beautiful is better than ugly.</div>');
-      else if (c === 'git log') print('<div>d2ae3ef  Live demos beside each project, bigger project buttons, anaswin.dev header</div>');
+      else if (c === 'git log') print('<div class="m">recent commits on main:</div><div>5f8c118  Make Lab fun: shell easter eggs, quick-command chips, Bug Squash mini game\nd2ae3ef  Live demos beside each project, bigger project buttons, anaswin.dev header\nfull history: github.com/Anaswin/anaswin-portfolio</div>');
       else if (c === 'echo hello') print('<div>hello</div>');
       else if (c === 'pwd') print('<div>/home/anaswin/portfolio</div>');
       else print('<div class="m">command not found: ' + esc(cmd) + ' — try help</div>');
@@ -2967,6 +3109,259 @@
       tickT = setInterval(function () { bgTime--; tEl.textContent = bgTime; if (bgTime <= 0) endGame(); }, 1000);
     });
   }
+
+  /* 6. hotfix -------------------------------------------------------------- */
+  var hfCode = $('#hf-code');
+  if (hfCode) {
+    var HF = [
+      { code: ['def last(items):', '    return items[len(items)]'], bug: 1,
+        why: 'len(items) is one past the last index. Use items[-1] or items[len(items) - 1].' },
+      { code: ['def add_tag(tag, tags=[]):', '    tags.append(tag)', '    return tags'], bug: 0,
+        why: 'The default list is built once and shared by every call. Use tags=None, then tags = tags or [].' },
+      { code: ['for (var i = 0; i < 3; i++) {', '  setTimeout(() => console.log(i), 100);', '}'], bug: 0,
+        why: 'var is function scoped, so all three callbacks log 3. Use let.' },
+      { code: ["DELETE FROM users;", "WHERE last_login < '2024-01-01';"], bug: 0,
+        why: 'The semicolon ends the statement, so the WHERE never applies and every row goes.' },
+      { code: ['async function load() {', "  const res = fetch('/api/items');", '  return res.json();', '}'], bug: 1,
+        why: 'fetch returns a promise, so res is not the response yet. Add await before fetch.' },
+      { code: ['def greet(name, age):', '    print("Hi " + name + ", age " + age)'], bug: 1,
+        why: 'age is an int, so + raises TypeError. Wrap it: str(age).' },
+      { code: ['const nums = [10, 9, 100];', 'nums.sort();'], bug: 1,
+        why: 'sort() compares as text, so you get [10, 100, 9]. Use sort((a, b) => a - b).' },
+      { code: ['name = input("Name: ")', 'if name is "anaswin":', '    print("hi")'], bug: 1,
+        why: 'is checks identity, not value. Use ==.' },
+      { code: ['for i in range(1, len(items)):', '    print(items[i])'], bug: 0,
+        why: 'Starting at 1 skips the first item. Use range(len(items)).' },
+      { code: ["query = \"SELECT * FROM users WHERE email = '\" + email + \"'\"", 'cursor.execute(query)'], bug: 0,
+        why: 'The email is pasted into the SQL string. Pass it as a parameter instead.' },
+      { code: ['def average(nums):', '    return sum(nums) // len(nums)'], bug: 1,
+        why: '// floors the result, so 7.5 comes back as 7. Use /.' }
+    ];
+    var hfOrder = [], hfPos = 0, hfFixed = 0, hfLeft = 60, hfLive = false, hfLock = false;
+    var hfTick = null, hfAdv = null, hfBest = 0;
+    try { hfBest = parseInt(localStorage.getItem('hotfix-best'), 10) || 0; } catch (e) { }
+    var hfTimeEl = $('#hf-time'), hfScoreEl = $('#hf-fixed'), hfBestEl = $('#hf-best');
+    var hfMsg = $('#hf-msg'), hfStart = $('#hf-start'), hfSkip = $('#hf-skip');
+    hfBestEl.textContent = hfBest;
+
+    function hfShuffle() {
+      hfOrder = HF.map(function (_, i) { return i; });
+      for (var i = hfOrder.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1)), t = hfOrder[i];
+        hfOrder[i] = hfOrder[j]; hfOrder[j] = t;
+      }
+      hfPos = 0;
+    }
+    function hfPaint() {
+      var item = HF[hfOrder[hfPos]];
+      hfCode.innerHTML = '';
+      item.code.forEach(function (line, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hf-line';
+        b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="c">' + esc(line) + '</span>';
+        b.setAttribute('aria-label', 'Line ' + (i + 1) + ': ' + line);
+        b.addEventListener('click', function () { hfPick(i, item, b); });
+        hfCode.appendChild(b);
+      });
+    }
+    function hfNext() {
+      clearTimeout(hfAdv);
+      hfLock = false;
+      if (!hfLive) return;
+      hfPos++;
+      if (hfPos >= hfOrder.length) hfShuffle();
+      hfPaint();
+      hfMsg.innerHTML = '<span class="why">Which line is the bug? Tap it.</span>';
+    }
+    function hfPick(i, item, btn) {
+      if (!hfLive || hfLock || btn.disabled) return;
+      if (i === item.bug) {
+        hfLock = true;
+        btn.classList.add('right');
+        hfFixed++; hfScoreEl.textContent = hfFixed;
+        hfMsg.innerHTML = '<b>Fixed.</b> ' + esc(item.why);
+        $$('.hf-line', hfCode).forEach(function (x) { x.disabled = true; });
+        hfAdv = setTimeout(hfNext, 1800);
+      } else {
+        btn.classList.add('wrong'); btn.disabled = true;
+        hfLeft = Math.max(0, hfLeft - 3); hfTimeEl.textContent = hfLeft;
+        hfMsg.innerHTML = '<span class="why">Not that line. Minus 3 seconds.</span>';
+        if (hfLeft <= 0) hfEnd();
+      }
+    }
+    function hfEnd() {
+      hfLive = false; clearInterval(hfTick); clearTimeout(hfAdv); hfLock = false;
+      hfSkip.disabled = true;
+      var msg = 'Time. You fixed ' + hfFixed + ' snippet' + (hfFixed === 1 ? '' : 's') + '.';
+      if (hfFixed > hfBest) {
+        hfBest = hfFixed; hfBestEl.textContent = hfBest; msg += ' New best!';
+        try { localStorage.setItem('hotfix-best', String(hfBest)); } catch (e) { }
+      } else msg += ' Best is ' + hfBest + '.';
+      hfMsg.textContent = msg;
+      hfStart.textContent = 'Play again'; hfStart.disabled = false;
+    }
+    hfStart.addEventListener('click', function () {
+      hfFixed = 0; hfLeft = 60; hfLive = true; hfLock = false;
+      hfScoreEl.textContent = 0; hfTimeEl.textContent = 60;
+      hfStart.disabled = true; hfStart.textContent = 'Start'; hfSkip.disabled = false;
+      hfShuffle(); hfPaint();
+      hfMsg.innerHTML = '<span class="why">Which line is the bug? Tap it.</span>';
+      clearInterval(hfTick);
+      hfTick = setInterval(function () {
+        hfLeft--; hfTimeEl.textContent = hfLeft;
+        if (hfLeft <= 0) hfEnd();
+      }, 1000);
+    });
+    hfSkip.addEventListener('click', function () {
+      if (!hfLive || hfLock) return;
+      hfLeft = Math.max(0, hfLeft - 5); hfTimeEl.textContent = hfLeft;
+      if (hfLeft <= 0) { hfEnd(); return; }
+      hfNext();
+    });
+    hfSkip.disabled = true;
+    hfShuffle(); hfPaint();
+  }
+
+  /* 7. call stack ---------------------------------------------------------- */
+  var csStage = $('#cs-stage');
+  if (csStage) {
+    var csTower = $('#cs-tower'), csMsg = $('#cs-msg'), csStart = $('#cs-start');
+    var csFramesEl = $('#cs-frames'), csBestEl = $('#cs-best');
+    var BH = 20, csBest = 0, csRun = false, csRaf = 0, csLast = 0;
+    var csStack = [], csMoving = null, csDir = 1, csX = 0, csSpeed = 90, csW = 0, csBase = 0;
+    try { csBest = parseInt(localStorage.getItem('callstack-best'), 10) || 0; } catch (e) { }
+    csBestEl.textContent = csBest;
+
+    function csSpeedFor(frames) {
+      var base = Math.max(90, csW * 0.38);
+      var step = Math.max(12, csW * 0.035);
+      return Math.min(csW * 0.9, base + frames * step);
+    }
+    function csVisible() {
+      var v = Math.floor(csStage.clientHeight / BH) - 2;
+      return v < 5 ? 5 : v;
+    }
+    function csCamera() {
+      var shift = Math.max(0, (csStack.length - csVisible()) * BH);
+      csTower.style.transform = 'translateY(' + shift + 'px)';
+    }
+    function csAdd(x, w, cls) {
+      var d = document.createElement('div');
+      d.className = 'cs-block' + (cls ? ' ' + cls : '');
+      d.style.left = x + 'px';
+      d.style.width = w + 'px';
+      d.style.bottom = (csStack.length * BH) + 'px';
+      csTower.appendChild(d);
+      csStack.push({ x: x, w: w, el: d });
+    }
+    function csReset() {
+      csRun = false;
+      if (csRaf) cancelAnimationFrame(csRaf);
+      csLast = 0;
+      csTower.innerHTML = '';
+      csTower.style.transform = 'translateY(0)';
+      csStack = []; csMoving = null; csSpeed = 90; csDir = 1;
+      csW = csStage.clientWidth;
+      csBase = Math.round(csW * 0.44);
+      csSpeed = csSpeedFor(0);
+      csAdd(Math.round((csW - csBase) / 2), csBase, 'base');
+      csFramesEl.textContent = 0;
+    }
+    function csNext() {
+      var w = csStack[csStack.length - 1].w;
+      csMoving = document.createElement('div');
+      csMoving.className = 'cs-block moving';
+      csMoving.style.width = w + 'px';
+      csMoving.style.bottom = (csStack.length * BH) + 'px';
+      csX = csDir > 0 ? 0 : csW - w;
+      csMoving.style.left = csX + 'px';
+      csTower.appendChild(csMoving);
+      csCamera();
+    }
+    function csFrame(now) {
+      if (!csRun || !csMoving) return;
+      if (!csLast) csLast = now;
+      var dt = Math.min(0.05, (now - csLast) / 1000);
+      csLast = now;
+      var w = parseFloat(csMoving.style.width);
+      csX += csDir * csSpeed * dt;
+      if (csX <= 0) { csX = 0; csDir = 1; }
+      if (csX + w >= csW) { csX = csW - w; csDir = -1; }
+      csMoving.style.left = csX + 'px';
+      csRaf = requestAnimationFrame(csFrame);
+    }
+    function csOver() {
+      csRun = false;
+      if (csRaf) cancelAnimationFrame(csRaf);
+      var frames = csStack.length - 1;
+      var msg = 'The stack overflowed on frame ' + (frames + 1) + '. You stacked ' + frames + '.';
+      if (frames > csBest) {
+        csBest = frames; csBestEl.textContent = csBest; msg += ' New best!';
+        try { localStorage.setItem('callstack-best', String(csBest)); } catch (e) { }
+      } else msg += ' Best is ' + csBest + '.';
+      csMsg.textContent = msg;
+      csStart.textContent = 'Play again'; csStart.disabled = false;
+    }
+    function csDrop() {
+      if (!csRun || !csMoving) return;
+      csRun = false;
+      if (csRaf) cancelAnimationFrame(csRaf);
+      var prev = csStack[csStack.length - 1];
+      var w = parseFloat(csMoving.style.width);
+      var left = Math.max(csX, prev.x), right = Math.min(csX + w, prev.x + prev.w);
+      var over = right - left;
+      if (csMoving.parentNode) csMoving.parentNode.removeChild(csMoving);
+      csMoving = null;
+      if (over < 4) { csOver(); return; }
+      var perfect = Math.abs(csX - prev.x) < 3.5;
+      var nx = left, nw = over;
+      if (perfect) {
+        nw = Math.min(csBase, prev.w + 8);
+        var cx = prev.x + prev.w / 2;
+        nx = Math.max(0, Math.min(csW - nw, Math.round(cx - nw / 2)));
+      }
+      csAdd(nx, nw, perfect ? 'perfect' : '');
+      var frames = csStack.length - 1;
+      csFramesEl.textContent = frames;
+      csMsg.textContent = perfect ? 'Perfect drop. Width back.' : 'Frames: ' + frames + '.';
+      csSpeed = csSpeedFor(frames);
+      csCamera();
+      csRun = true;
+      csNext();
+      csRaf = requestAnimationFrame(csFrame);
+    }
+    csStart.addEventListener('click', function () {
+      csReset();
+      csMsg.textContent = 'Tap the stage when the frame lines up.';
+      csStart.disabled = true; csStart.textContent = 'Start';
+      csRun = true; csLast = 0;
+      csNext();
+      csRaf = requestAnimationFrame(csFrame);
+    });
+    csStage.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      if (!csRun) { if (!csStart.disabled) csStart.click(); return; }
+      csDrop();
+    });
+    csStage.addEventListener('keydown', function (e) {
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'Spacebar') {
+        e.preventDefault();
+        if (!csRun) { if (!csStart.disabled) csStart.click(); return; }
+        csDrop();
+      }
+    });
+    window.addEventListener('resize', function () {
+      if (!csRun) return;
+      if (csStage.clientWidth === csW) return;
+      csRun = false;
+      if (csRaf) cancelAnimationFrame(csRaf);
+      csMsg.textContent = 'Screen changed. Start again.';
+      csStart.disabled = false; csStart.textContent = 'Start';
+    });
+    csReset();
+  }
+
 })();
 </script>
 </body>
