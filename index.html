@@ -869,9 +869,9 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
     }
 
-    html[data-theme="light"], html[data-theme="sand"] .grain { opacity: .13; mix-blend-mode: multiply; }
+    html[data-theme="light"] .grain, html[data-theme="sand"] .grain { opacity: .13; mix-blend-mode: multiply; }
 
-    html[data-theme="light"], html[data-theme="sand"] .hero-glow {
+    html[data-theme="light"] .hero-glow, html[data-theme="sand"] .hero-glow {
       background: radial-gradient(circle, rgba(124, 92, 255, 0.16), rgba(124, 92, 255, 0) 62%);
     }
 
@@ -910,7 +910,7 @@
       z-index: 3;
     }
 
-    html[data-theme="light"], html[data-theme="sand"] .hero-sticker { box-shadow: 3px 3px 0 rgba(20, 20, 15, .8); }
+    html[data-theme="light"] .hero-sticker, html[data-theme="sand"] .hero-sticker { box-shadow: 3px 3px 0 rgba(20, 20, 15, .8); }
 
     .eyebrow .live {
       display: inline-block;
@@ -985,7 +985,7 @@
     .sticker--lime { background: var(--lime); }
     .sticker--pink { background: var(--pink); }
 
-    html[data-theme="light"], html[data-theme="sand"] .sticker { box-shadow: 2px 2px 0 rgba(20, 20, 15, .85); }
+    html[data-theme="light"] .sticker, html[data-theme="sand"] .sticker { box-shadow: 2px 2px 0 rgba(20, 20, 15, .85); }
 
     .file-window {
       width: 100%;
@@ -1032,7 +1032,7 @@
 
     .theme-toggle:hover { border-color: var(--acid-ink); color: var(--acid-ink); }
     .theme-toggle svg { width: 15px; height: 15px; }
-    html[data-theme="light"], html[data-theme="sand"] .theme-toggle .sun { display: none; }
+    html[data-theme="light"] .theme-toggle .sun, html[data-theme="sand"] .theme-toggle .sun { display: none; }
     html[data-theme="dark"] .theme-toggle .moon { display: none; }
 
     /* touch + small screens */
@@ -1355,6 +1355,8 @@
       color: transparent;
       -webkit-text-stroke: 1.5px var(--acid);
     }
+    /* light + sand: the outlined shout needs a dark stroke to stay visible */
+    html[data-theme="light"] .shout span, html[data-theme="sand"] .shout span { -webkit-text-stroke-color: var(--acid-ink); }
 
     .mail {
       display: inline-block;
@@ -1842,7 +1844,7 @@
       cursor: pointer; padding: 0; touch-action: manipulation;
     }
     .bg-cell.bug { color: var(--acid); font-family: var(--mono); font-size: .8rem; font-weight: 700; letter-spacing: .06em; border-color: var(--acid); animation: bgpop .18s ease-out; }
-    html[data-theme="light"], html[data-theme="sand"] .bg-cell.bug { color: #3d4a00; border-color: #3d4a00; background: #f1f7c8; }
+    html[data-theme="light"] .bg-cell.bug, html[data-theme="sand"] .bg-cell.bug { color: #3d4a00; border-color: #3d4a00; background: #f1f7c8; }
     .bg-cell.hit { background: var(--acid); }
     @keyframes bgpop { from { transform: scale(.7); } to { transform: scale(1); } }
     .bg-msg { font-family: var(--mono); font-size: .72rem; min-height: 1.4em; color: var(--fg); margin: 0; }
@@ -1886,7 +1888,7 @@
     .hf-line[disabled] { cursor: default; }
     .hf-line.wrong .c { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--warn); }
     .hf-line.right { border-color: var(--acid); background: rgba(204, 255, 0, .1); }
-    html[data-theme="light"], html[data-theme="sand"] .hf-line.right { background: #f1f7c8; border-color: #4f6a00; }
+    html[data-theme="light"] .hf-line.right, html[data-theme="sand"] .hf-line.right { background: #f1f7c8; border-color: #4f6a00; }
     .hf-msg {
       font-family: var(--mono);
       font-size: .72rem;
@@ -1944,9 +1946,9 @@
     }
     .cs-block.base { background: var(--muted); }
     .cs-block.moving { background: var(--violet); }
-    html[data-theme="light"], html[data-theme="sand"] .cs-block { background: #c3e600; box-shadow: inset 0 0 0 1px rgba(20, 20, 15, .3); }
-    html[data-theme="light"], html[data-theme="sand"] .cs-block.base { background: var(--muted); }
-    html[data-theme="light"], html[data-theme="sand"] .cs-block.moving { background: var(--violet); }
+    html[data-theme="light"] .cs-block, html[data-theme="sand"] .cs-block { background: #c3e600; box-shadow: inset 0 0 0 1px rgba(20, 20, 15, .3); }
+    html[data-theme="light"] .cs-block.base, html[data-theme="sand"] .cs-block.base { background: var(--muted); }
+    html[data-theme="light"] .cs-block.moving, html[data-theme="sand"] .cs-block.moving { background: var(--violet); }
     .cs-block.perfect { box-shadow: inset 0 0 0 2px var(--fg); }
     .cs-msg {
       font-family: var(--mono);
@@ -2016,7 +2018,7 @@
 
     html[data-theme="sand"] {
       --bg: #efe9dc; --bg-2: #e7e0d0; --bg-3: #fbf7ee;
-      --fg: #1b1a14; --fg-2: #46422f; --muted: #6d6754;
+      --fg: #1b1a14; --fg-2: #46422f; --muted: #5f5947;
       --line: #d3c9b4; --line-alpha: rgba(211, 201, 180, 0.85); --bg-alpha: rgba(239, 233, 220, 0.92);
       --ghost: rgba(27, 26, 20, 0.07); --ghost-2: rgba(27, 26, 20, 0.03);
       --acid: #cbe36a; --acid-ink: #4a5f00; --on-acid: #1b1a14; --on-acid-2: #2a2718;
@@ -3162,7 +3164,7 @@
       else if (c === 'hotfix') { $('#demo-hotfix').scrollIntoView({ behavior: 'smooth', block: 'center' }); print('<div class="p">loading Hotfix. hit Start.</div>'); }
       else if (c === 'stack' || c === 'callstack' || c === 'call stack') { $('#demo-stack').scrollIntoView({ behavior: 'smooth', block: 'center' }); print('<div class="p">loading Call Stack. tap the stage.</div>'); }
       else if (c === 'python' || c === 'python3') print('<div>import this\nThe Zen of Python: Beautiful is better than ugly.</div>');
-      else if (c === 'git log') print('<div class="m">recent commits on main:</div><div>5f8c118  Make Lab fun: shell easter eggs, quick-command chips, Bug Squash mini game\nd2ae3ef  Live demos beside each project, bigger project buttons, anaswin.dev header\nfull history: github.com/Anaswin/anaswin-portfolio</div>');
+      else if (c === 'git log') print('<div class="m">recent commits on main:</div><div>9c3b816  Add site motion, three extra themes, remove phone number\na53d53a  Add Hotfix and Call Stack mini games to the Lab\nfull history: github.com/Anaswin/anaswin-portfolio</div>');
       else if (c === 'echo hello') print('<div>hello</div>');
       else if (c === 'pwd') print('<div>/home/anaswin/portfolio</div>');
       else print('<div class="m">command not found: ' + esc(cmd) + ' — try help</div>');
