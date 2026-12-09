@@ -1820,12 +1820,38 @@
       font-size: 12px;
     }
 
-    #demo-shell { max-width: 880px; }
+    html.lab-matrix #demo-shell .dm-term { background: #000; border-color: #00ff41; }
+    html.lab-matrix #demo-shell .dm-term-out, html.lab-matrix #demo-shell .dm-prompt { color: #00ff41; text-shadow: 0 0 6px #00ff41; }
+    #demo-shell { max-width: none; }
+    .dm-term-out { max-height: 260px; min-height: 150px; }
+    .qchips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .qchips button {
+      font-family: var(--mono); font-size: .66rem; color: var(--fg);
+      background: transparent; border: 1px solid var(--line);
+      padding: 0 12px; min-height: 36px; cursor: pointer;
+    }
+    .qchips button:hover, .qchips button:focus-visible { border-color: var(--acid); }
+    .bg-bar { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+    .bg-bar b { color: var(--fg); font-weight: 600; }
+    .bg-grid { width: 100%; max-width: 380px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .bg-cell {
+      aspect-ratio: 1 / 1; min-height: 56px; font-size: 1.6rem; line-height: 1;
+      background: var(--bg-3); border: 1px solid var(--line); color: var(--fg);
+      cursor: pointer; padding: 0; touch-action: manipulation;
+    }
+    .bg-cell.bug { color: var(--acid); font-family: var(--mono); font-size: .8rem; font-weight: 700; letter-spacing: .06em; border-color: var(--acid); animation: bgpop .18s ease-out; }
+    html[data-theme="light"] .bg-cell.bug { color: #3d4a00; border-color: #3d4a00; background: #f1f7c8; }
+    .bg-cell.hit { background: var(--acid); }
+    @keyframes bgpop { from { transform: scale(.7); } to { transform: scale(1); } }
+    .bg-msg { font-family: var(--mono); font-size: .72rem; min-height: 1.4em; color: var(--fg); margin: 0; }
+    @media (prefers-reduced-motion: reduce) { .bg-cell.bug { animation: none; } }
 
     @media (pointer: coarse) {
       .chip,
       .dm-btn,
-      .node { min-height: 44px; }
+      .node,
+      .qchips button,
+      .bg-cell { min-height: 44px; }
     }
 
     @media (max-width: 720px) {
@@ -2075,12 +2101,12 @@
       <div class="sec-head">
         <span class="n mono">02</span>
         <h2>Lab</h2>
-        <span class="tail">Toy shell / runs in your browser</span>
+        <span class="tail">Play with it / runs in your browser</span>
       </div>
 
         <div class="lab-grid">
 
-          <article class="demo demo-wide" id="demo-shell">
+          <article class="demo" id="demo-shell">
             <header class="demo-head">
               <h3>Shell</h3>
               <span class="demo-tag mono">Toy / runs in your browser</span>
@@ -2093,7 +2119,20 @@
                   placeholder="type help">
               </form>
             </div>
-            <p class="demo-note">A toy shell. It runs in this page and nothing leaves your browser.</p>
+            <div class="qchips" id="qchips" aria-label="Quick commands"></div>
+            <p class="demo-note">A toy shell. It runs in this page and nothing leaves your browser. Try help, then hunt for the hidden commands.</p>
+          </article>
+
+          <article class="demo" id="demo-bugs">
+            <header class="demo-head">
+              <h3>Bug Squash</h3>
+              <span class="demo-tag mono">Game / 20 seconds</span>
+            </header>
+            <div class="bg-bar mono"><span>Time <b id="bg-time">20</b></span><span>Squashed <b id="bg-score">0</b></span><span>Best <b id="bg-best">0</b></span></div>
+            <div class="bg-grid" id="bg-grid"></div>
+            <p class="bg-msg" id="bg-msg" aria-live="polite">Bugs pop up in the grid. Tap them before they hide.</p>
+            <button class="dm-btn" id="bg-start" type="button">Start</button>
+            <p class="demo-note">Best score is saved only in this browser. Nothing is sent anywhere.</p>
           </article>
 
         </div>
@@ -2795,6 +2834,20 @@
       ],
       contact: 'anaswinot@gmail.com · +91 85476 47308 · github.com/Anaswin · linkedin.com/in/anaswin-raj'
     };
+    var JOKES = [
+      'A SQL query walks into a bar, sees two tables, and asks: can I join you?',
+      'There are 10 kinds of people: those who read binary and those who do not.',
+      'It works on my machine. So we shipped my machine.',
+      'Why do Python devs wear glasses? They cannot C.',
+      'A programmer was told to wait for 5 minutes. He waited for 300 seconds, then asked for a refactor.'
+    ];
+    var FORTUNES = [
+      'You will fix the bug by explaining it to a rubber duck.',
+      'Your next commit will pass CI on the first try.',
+      'The semicolon you are missing is on the line above.',
+      'Read the error message. The answer is usually in it.',
+      'Small commits, big peace of mind.'
+    ];
     var history = [], hPos = -1;
 
     function print(html) {
@@ -2807,7 +2860,7 @@
       print('<div><span class="p">$ </span>' + esc(cmd) + '</div>');
       var c = cmd.toLowerCase().replace(/\s+/g, ' ');
       if (c === 'clear') { termOut.innerHTML = ''; return; }
-      if (c === 'help') print('<div class="m">whoami · skills · projects · contact · ls · cat about.txt · date · clear</div>');
+      if (c === 'help') print('<div class="m">whoami · skills · projects · contact · ls · cat about.txt · date · clear\nfun: neofetch · coffee · joke · fortune · matrix · play · hire me\n(there are a few hidden ones too)</div>');
       else if (c === 'whoami') print('<div>' + esc(DATA.whoami) + '</div>');
       else if (c === 'skills') print('<div>' + esc(DATA.skills) + '</div>');
       else if (c === 'projects') print(DATA.projects.map(function (p) { return '<div>' + esc(p) + '</div>'; }).join(''));
@@ -2816,6 +2869,20 @@
       else if (c === 'cat about.txt') print('<div>' + esc(DATA.about) + '</div>');
       else if (c === 'date') print('<div>' + new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST</div>');
       else if (c.indexOf('sudo') === 0) print('<div class="m">nice try. this shell is a toy.</div>');
+      else if (c === 'neofetch') print('<div>anaswin@portfolio\nOS: your browser\nShell: toy-sh 0.1\nStack: Python, Django, React\nCoffee: required\nStatus: open to work</div>');
+      else if (c === 'coffee') print('<div>brewing...\n    ( (\n     ) )\n  .______.\n  |      |]\n  \\      /\n   `----\'\ncoffee ready. bugs: probably fewer.</div>');
+      else if (c === 'joke') print('<div>' + esc(JOKES[Math.floor(Math.random() * JOKES.length)]) + '</div>');
+      else if (c === 'fortune') print('<div>' + esc(FORTUNES[Math.floor(Math.random() * FORTUNES.length)]) + '</div>');
+      else if (c === 'matrix') { document.documentElement.classList.add('lab-matrix'); print('<div class="p">wake up, recruiter... (type matrix off to stop)</div>'); }
+      else if (c === 'matrix off') { document.documentElement.classList.remove('lab-matrix'); print('<div class="m">back to normal.</div>'); }
+      else if (c === 'hire me' || c === 'sudo hire me') print('<div class="p">permission granted.</div><div>Send a note: anaswinot@gmail.com. Available immediately, full-time.</div>');
+      else if (c === 'rm -rf /' || c === 'rm -rf *') print('<div class="m">nice try. nothing here is deletable, it is all in your browser tab.</div>');
+      else if (c === 'exit') print('<div class="m">there is no escape. try scrolling down.</div>');
+      else if (c === 'ping' || c === 'ping anaswin') print('<div>64 bytes from anaswin: replied in under a day, usually</div>');
+      else if (c === 'game' || c === 'play') { $('#demo-bugs').scrollIntoView({ behavior: 'smooth', block: 'center' }); print('<div class="p">starting Bug Squash. hit Start.</div>'); }
+      else if (c === 'python' || c === 'python3') print('<div>import this\nThe Zen of Python: Beautiful is better than ugly.</div>');
+      else if (c === 'git log') print('<div>d2ae3ef  Live demos beside each project, bigger project buttons, anaswin.dev header</div>');
+      else if (c === 'echo hello') print('<div>hello</div>');
       else if (c === 'pwd') print('<div>/home/anaswin/portfolio</div>');
       else print('<div class="m">command not found: ' + esc(cmd) + ' — try help</div>');
     }
@@ -2840,7 +2907,65 @@
     $('#demo-shell').addEventListener('click', function (e) {
       if (e.target.tagName !== 'A') termIn.focus();
     });
+    var qc = $('#qchips');
+    if (qc) {
+      ['help', 'whoami', 'projects', 'neofetch', 'coffee', 'joke', 'fortune', 'matrix', 'play'].forEach(function (q) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = q;
+        b.addEventListener('click', function () { if (q === 'matrix' && document.documentElement.classList.contains('lab-matrix')) q = 'matrix off'; history.push(q); hPos = history.length; run(q); });
+        qc.appendChild(b);
+      });
+    }
+    var kon = [], KSEQ = 'ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,b,a';
+    document.addEventListener('keydown', function (e) {
+      kon.push(e.key); if (kon.length > 10) kon.shift();
+      if (kon.join(',') === KSEQ) { print('<div class="p">+30 lives. you found the konami code.</div>'); kon = []; }
+    });
     print('<div class="m">portfolio shell · type <span class="p">help</span> for commands</div>');
+  }
+
+  /* 5. bug squash ---------------------------------------------------------- */
+  var bgGrid = $('#bg-grid');
+  if (bgGrid) {
+    var cells = [], bgScore = 0, bgTime = 20, bgOn = false, bgCur = -1, tickT = null, popT = null;
+    var bgBest = 0;
+    try { bgBest = parseInt(localStorage.getItem('bugsquash-best'), 10) || 0; } catch (e) {}
+    var tEl = $('#bg-time'), sEl = $('#bg-score'), bEl = $('#bg-best'), mEl = $('#bg-msg'), startB = $('#bg-start');
+    bEl.textContent = bgBest;
+    for (var i = 0; i < 16; i++) {
+      (function (i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'bg-cell'; b.setAttribute('aria-label', 'cell ' + (i + 1));
+        b.addEventListener('click', function () {
+          if (!bgOn || i !== bgCur) return;
+          bgScore++; sEl.textContent = bgScore;
+          b.classList.remove('bug'); b.classList.add('hit'); b.textContent = '';
+          setTimeout(function () { b.classList.remove('hit'); }, 120);
+          bgCur = -1; pop();
+        });
+        bgGrid.appendChild(b); cells.push(b);
+      })(i);
+    }
+    function clearCur() { if (bgCur >= 0) { cells[bgCur].classList.remove('bug'); cells[bgCur].textContent = ''; bgCur = -1; } }
+    function pop() {
+      clearTimeout(popT); clearCur();
+      var n; do { n = Math.floor(Math.random() * 16); } while (n === bgCur);
+      bgCur = n; cells[n].classList.add('bug'); cells[n].textContent = 'BUG';
+      var life = Math.max(450, 900 - bgScore * 25);
+      popT = setTimeout(function () { if (bgOn) pop(); }, life);
+    }
+    function endGame() {
+      bgOn = false; clearInterval(tickT); clearTimeout(popT); clearCur();
+      var msg = 'Time. You squashed ' + bgScore + ' bug' + (bgScore === 1 ? '' : 's') + '.';
+      if (bgScore > bgBest) { bgBest = bgScore; bEl.textContent = bgBest; msg += ' New best!'; try { localStorage.setItem('bugsquash-best', String(bgBest)); } catch (e) {} }
+      else msg += ' Best is ' + bgBest + '. Go again?';
+      mEl.textContent = msg; startB.textContent = 'Play again'; startB.disabled = false;
+    }
+    startB.addEventListener('click', function () {
+      bgScore = 0; bgTime = 20; bgOn = true; sEl.textContent = 0; tEl.textContent = 20;
+      mEl.textContent = 'Go!'; startB.disabled = true; pop();
+      tickT = setInterval(function () { bgTime--; tEl.textContent = bgTime; if (bgTime <= 0) endGame(); }, 1000);
+    });
   }
 })();
 </script>
