@@ -170,17 +170,17 @@ Philosophy: "Prefer building practical scripts over typing endless boilerplate."
     skills: () => `
 <strong>Technical Stack:</strong>
   - <strong>Languages:</strong> Python, Java, JavaScript, MySQL, HTML/CSS
-  - <strong>Frameworks:</strong> Django, React, FastAPI
-  - <strong>APIs/Tools:</strong> NLTK, JSZip, Chrome Extensions
+  - <strong>Frameworks:</strong> Django REST, React, Flask, FastAPI
+  - <strong>APIs/Tools:</strong> Leaflet, OSRM, Open-Meteo, SQLAlchemy, Pytest
     `,
     projects: () => `
 <strong>Featured Projects:</strong>
-  1. <strong>Fake News Detector</strong> (Chrome NLP Extension)
-     - DOM node parsing, structural analysis, NLTK validation.
-  2. <strong>Smart Street Light Web Dashboard</strong> (IoT Django/React App)
+  1. <strong>Spotter Trip Planner</strong> (Weather-Aware Truck Routing)
+     - 3-route OSRM comparison, Open-Meteo checkpoint ETA risk scoring, React + Django REST.
+  2. <strong>Cloud File Storage</strong> (Flask / Python API)
+     - SHA256 deduplication, file versioning, time-limited share links & soft-delete trash.
+  3. <strong>Smart Street Light Web Dashboard</strong> (IoT Django/React App)
      - Manage sensor nodes, time-series power consumption metrics.
-  3. <strong>AI Project Report Generator</strong> (Frontend Compiler Utility)
-     - Zip extraction in-browser, templates compilation.
     `,
     resume: () => {
       setTimeout(() => {
@@ -350,8 +350,8 @@ Anaswin's Secret Specs:
 <span style="color:#ff5f56; font-weight:bold;">*</span>  <span style="color:var(--accent-teal); font-weight:bold;">[main]</span> <span class="text-success">MCA-2026: Master of Computer Applications (Final Year)</span>
 <span style="color:#ff5f56; font-weight:bold;">|</span>  <span class="text-secondary">Core specs: Python automation scripts, React dashboards, async APIs.</span>
 <span style="color:#ff5f56; font-weight:bold;">|</span>
-<span style="color:#ff5f56; font-weight:bold;">*</span>  <span style="color:var(--accent-violet); font-weight:bold;">[feature/nlp]</span> <span class="text-success">2025: Chrome NLP Credibility scanner built</span>
-<span style="color:#ff5f56; font-weight:bold;">|</span>  <span class="text-secondary">Leveraged NLTK tokenizers, DOM node queries, and score matrix models.</span>
+<span style="color:#ff5f56; font-weight:bold;">*</span>  <span style="color:var(--accent-violet); font-weight:bold;">[feature/routing]</span> <span class="text-success">2026: Spotter Trip Planner weather-aware routing built</span>
+<span style="color:#ff5f56; font-weight:bold;">|</span>  <span class="text-secondary">Compared 3 OSRM truck routes with Open-Meteo wind, rain, and snow risk scoring.</span>
 <span style="color:#ff5f56; font-weight:bold;">|</span>
 <span style="color:#ff5f56; font-weight:bold;">*</span>  <span style="color:var(--accent-violet); font-weight:bold;">[feature/iot]</span> <span class="text-success">2024: Street Light Web dashboard dashboard deployed</span>
 <span style="color:#ff5f56; font-weight:bold;">|</span>  <span class="text-secondary">Linked React time-series graphics, Django REST controllers, sensor relays.</span>
@@ -634,66 +634,336 @@ Anaswin's Secret Specs:
   });
 
   // ==========================================================================
-  // WIDGET 1: Fake News Detector DOM Scanner
+  // WIDGET 1: Spotter Trip Planner Weather-Aware Route Simulator
   // ==========================================================================
-  const btnScanDom = document.getElementById('btn-scan-dom');
-  const scanProgressContainer = document.getElementById('scan-progress-container');
-  const scanFill = document.getElementById('scan-fill');
-  const scanStatus = document.getElementById('scan-status');
-  const scanResultsContainer = document.getElementById('scan-results-container');
-  const pageNodes = document.querySelectorAll('.page-node');
-  const metricNodes = document.getElementById('metric-nodes');
-  const metricFlags = document.getElementById('metric-flags');
+  const routePathsLayer = document.getElementById('route-paths-layer');
+  const routeMarkersLayer = document.getElementById('route-markers-layer');
+  const routeRankingList = document.getElementById('route-ranking-list');
+  const routeSummaryFooter = document.getElementById('route-summary-footer');
+  const loadChips = document.querySelectorAll('.route-chip');
+  const hourBtns = document.querySelectorAll('.route-hour-btn');
 
-  btnScanDom.addEventListener('click', () => {
-    // Disable button & Reset fields
-    btnScanDom.disabled = true;
-    scanResultsContainer.classList.add('hide');
-    scanProgressContainer.classList.remove('hide');
-    
-    // Remove flagged classes
-    pageNodes.forEach(node => {
-      node.classList.remove('scanning', 'flagged');
+  if (routePathsLayer && routeMarkersLayer && routeRankingList) {
+    let activeLoadLb = 25000;
+    let activeHourOffset = 0;
+    let selectedRouteId = null;
+
+    const RISK_LEVELS = {
+      1: { key: 'low', label: 'Low', color: '#10b981' },
+      2: { key: 'moderate', label: 'Mod', color: '#f59e0b' },
+      3: { key: 'high', label: 'High', color: '#f97316' },
+      4: { key: 'severe', label: 'Severe', color: '#ef4444' },
+      5: { key: 'notravel', label: 'No Travel', color: '#dc2626' }
+    };
+
+    const routeDefinitions = [
+      {
+        id: 'central-i80',
+        name: 'I-80 Direct (Central Plains)',
+        miles: 1004,
+        durationHours: 14.8,
+        points: [
+          [32, 70], [122, 68], [212, 72], [302, 66], [388, 70]
+        ],
+        weatherByHour: {
+          0: [
+            { wind: 16, rain: 0.0, snow: 0.0 },
+            { wind: 29, rain: 0.04, snow: 0.0 },
+            { wind: 47, rain: 0.0, snow: 0.0 },
+            { wind: 38, rain: 0.08, snow: 0.0 },
+            { wind: 18, rain: 0.0, snow: 0.0 }
+          ],
+          12: [
+            { wind: 18, rain: 0.0, snow: 0.0 },
+            { wind: 33, rain: 0.12, snow: 0.0 },
+            { wind: 56, rain: 0.15, snow: 0.0 },
+            { wind: 41, rain: 0.05, snow: 0.0 },
+            { wind: 22, rain: 0.0, snow: 0.0 }
+          ],
+          24: [
+            { wind: 14, rain: 0.0, snow: 0.0 },
+            { wind: 21, rain: 0.0, snow: 0.0 },
+            { wind: 28, rain: 0.05, snow: 0.0 },
+            { wind: 24, rain: 0.0, snow: 0.0 },
+            { wind: 15, rain: 0.0, snow: 0.0 }
+          ]
+        }
+      },
+      {
+        id: 'south-i70',
+        name: 'I-70 South Corridor',
+        miles: 1048,
+        durationHours: 15.6,
+        points: [
+          [32, 70], [116, 98], [210, 114], [304, 102], [388, 70]
+        ],
+        weatherByHour: {
+          0: [
+            { wind: 15, rain: 0.0, snow: 0.0 },
+            { wind: 22, rain: 0.06, snow: 0.0 },
+            { wind: 26, rain: 0.12, snow: 0.0 },
+            { wind: 20, rain: 0.02, snow: 0.0 },
+            { wind: 17, rain: 0.0, snow: 0.0 }
+          ],
+          12: [
+            { wind: 16, rain: 0.0, snow: 0.0 },
+            { wind: 24, rain: 0.08, snow: 0.0 },
+            { wind: 36, rain: 0.18, snow: 0.0 },
+            { wind: 28, rain: 0.09, snow: 0.0 },
+            { wind: 19, rain: 0.0, snow: 0.0 }
+          ],
+          24: [
+            { wind: 18, rain: 0.05, snow: 0.0 },
+            { wind: 31, rain: 0.34, snow: 0.0 },
+            { wind: 42, rain: 0.56, snow: 0.0 },
+            { wind: 30, rain: 0.14, snow: 0.0 },
+            { wind: 19, rain: 0.0, snow: 0.0 }
+          ]
+        }
+      },
+      {
+        id: 'north-i90',
+        name: 'I-90 North Corridor',
+        miles: 1112,
+        durationHours: 16.4,
+        points: [
+          [32, 70], [118, 38], [214, 24], [306, 36], [388, 70]
+        ],
+        weatherByHour: {
+          0: [
+            { wind: 17, rain: 0.0, snow: 0.0 },
+            { wind: 28, rain: 0.0, snow: 0.6 },
+            { wind: 37, rain: 0.0, snow: 1.3 },
+            { wind: 26, rain: 0.0, snow: 0.4 },
+            { wind: 16, rain: 0.0, snow: 0.0 }
+          ],
+          12: [
+            { wind: 15, rain: 0.0, snow: 0.0 },
+            { wind: 21, rain: 0.0, snow: 0.2 },
+            { wind: 24, rain: 0.0, snow: 0.3 },
+            { wind: 19, rain: 0.0, snow: 0.0 },
+            { wind: 15, rain: 0.0, snow: 0.0 }
+          ],
+          24: [
+            { wind: 16, rain: 0.0, snow: 0.0 },
+            { wind: 39, rain: 0.0, snow: 2.3 },
+            { wind: 48, rain: 0.0, snow: 3.2 },
+            { wind: 32, rain: 0.0, snow: 1.1 },
+            { wind: 18, rain: 0.0, snow: 0.0 }
+          ]
+        }
+      }
+    ];
+
+    function classifyCheckpoint(sample, loadLb) {
+      let windRisk = 1;
+      if (sample.wind >= 55) windRisk = 5;
+      else if (sample.wind >= 45) windRisk = loadLb > 30000 ? 5 : 4;
+      else if (sample.wind >= 35) windRisk = loadLb > 40000 ? 4 : 3;
+      else if (sample.wind >= 25) windRisk = 2;
+
+      let rainRisk = 1;
+      if (sample.rain > 1.0) rainRisk = 5;
+      else if (sample.rain >= 0.5) rainRisk = 4;
+      else if (sample.rain >= 0.25) rainRisk = 3;
+      else if (sample.rain >= 0.1) rainRisk = 2;
+
+      let snowRisk = 1;
+      if (sample.snow > 3.0) snowRisk = 5;
+      else if (sample.snow >= 2.0) snowRisk = 4;
+      else if (sample.snow >= 1.0) snowRisk = 3;
+      else if (sample.snow >= 0.5) snowRisk = 2;
+
+      return Math.max(windRisk, rainRisk, snowRisk);
+    }
+
+    function evaluateRoutes() {
+      const evaluated = routeDefinitions.map(route => {
+        const samples = route.weatherByHour[activeHourOffset];
+        const cpRisks = samples.map(s => classifyCheckpoint(s, activeLoadLb));
+        const segCount = cpRisks.length - 1;
+        const segMiles = route.miles / segCount;
+        const segments = [];
+
+        let noTravelMiles = 0;
+        let severeMiles = 0;
+        let highMiles = 0;
+        let weightedSum = 0;
+
+        for (let i = 0; i < segCount; i++) {
+          const segRisk = Math.max(cpRisks[i], cpRisks[i + 1]);
+          segments.push(segRisk);
+          weightedSum += segRisk * segMiles;
+          if (segRisk === 5) noTravelMiles += segMiles;
+          else if (segRisk === 4) severeMiles += segMiles;
+          else if (segRisk === 3) highMiles += segMiles;
+        }
+
+        const maxRisk = Math.max(...cpRisks);
+        const peakWind = Math.max(...samples.map(s => s.wind));
+        const peakPrecip = Math.max(...samples.map(s => Math.max(s.rain, s.snow)));
+        const avgRisk = weightedSum / route.miles;
+
+        return {
+          ...route,
+          cpRisks,
+          segments,
+          maxRisk,
+          peakWind,
+          peakPrecip,
+          noTravelMiles: Math.round(noTravelMiles),
+          severeMiles: Math.round(severeMiles),
+          highMiles: Math.round(highMiles),
+          avgRisk
+        };
+      });
+
+      evaluated.sort((a, b) =>
+        a.noTravelMiles - b.noTravelMiles ||
+        a.severeMiles - b.severeMiles ||
+        a.highMiles - b.highMiles ||
+        a.avgRisk - b.avgRisk ||
+        a.durationHours - b.durationHours
+      );
+
+      return evaluated;
+    }
+
+    function renderRouteSimulator() {
+      const ranked = evaluateRoutes();
+      if (!selectedRouteId || !ranked.some(r => r.id === selectedRouteId)) {
+        selectedRouteId = ranked[0].id;
+      }
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      routePathsLayer.innerHTML = '';
+      routeMarkersLayer.innerHTML = '';
+
+      // Draw unselected routes first, selected route on top
+      const drawOrder = [...ranked].sort((a, b) =>
+        a.id === selectedRouteId ? 1 : b.id === selectedRouteId ? -1 : 0
+      );
+
+      drawOrder.forEach(route => {
+        const isSelected = route.id === selectedRouteId;
+        for (let i = 0; i < route.segments.length; i++) {
+          const p1 = route.points[i];
+          const p2 = route.points[i + 1];
+          const riskInfo = RISK_LEVELS[route.segments[i]];
+          const line = document.createElementNS(svgNS, 'line');
+          line.setAttribute('x1', p1[0]);
+          line.setAttribute('y1', p1[1]);
+          line.setAttribute('x2', p2[0]);
+          line.setAttribute('y2', p2[1]);
+          line.setAttribute('stroke', riskInfo.color);
+          line.setAttribute('stroke-width', isSelected ? '4.5' : '2');
+          line.setAttribute('stroke-linecap', 'round');
+          line.setAttribute('opacity', isSelected ? '0.95' : '0.32');
+          if (!isSelected) line.setAttribute('stroke-dasharray', '4 3');
+          routePathsLayer.appendChild(line);
+        }
+
+        if (isSelected) {
+          route.points.forEach((pt, idx) => {
+            const cpRisk = RISK_LEVELS[route.cpRisks[idx]];
+            const circle = document.createElementNS(svgNS, 'circle');
+            circle.setAttribute('cx', pt[0]);
+            circle.setAttribute('cy', pt[1]);
+            circle.setAttribute('r', idx === 0 || idx === route.points.length - 1 ? '5' : '3.8');
+            circle.setAttribute('fill', idx === 0 || idx === route.points.length - 1 ? '#ffffff' : cpRisk.color);
+            circle.setAttribute('stroke', '#0b0e14');
+            circle.setAttribute('stroke-width', '1.5');
+            routeMarkersLayer.appendChild(circle);
+          });
+        }
+      });
+
+      // Endpoint city labels
+      const labels = [
+        { x: 32, y: 88, text: 'CHI', anchor: 'start' },
+        { x: 388, y: 88, text: 'DEN', anchor: 'end' }
+      ];
+      labels.forEach(lbl => {
+        const textEl = document.createElementNS(svgNS, 'text');
+        textEl.setAttribute('x', lbl.x);
+        textEl.setAttribute('y', lbl.y);
+        textEl.setAttribute('fill', '#94a3b8');
+        textEl.setAttribute('font-size', '9');
+        textEl.setAttribute('font-family', 'JetBrains Mono, monospace');
+        textEl.setAttribute('font-weight', '700');
+        textEl.setAttribute('text-anchor', lbl.anchor);
+        textEl.textContent = lbl.text;
+        routeMarkersLayer.appendChild(textEl);
+      });
+
+      // Render ranked route cards
+      routeRankingList.innerHTML = ranked.map((route, index) => {
+        const isBest = index === 0;
+        const isSelected = route.id === selectedRouteId;
+        const maxInfo = RISK_LEVELS[route.maxRisk];
+        const hazardSummary = route.noTravelMiles > 0
+          ? `${route.noTravelMiles} mi no-travel`
+          : route.severeMiles > 0
+            ? `${route.severeMiles} mi severe`
+            : route.highMiles > 0
+              ? `${route.highMiles} mi high`
+              : '0 hazardous mi';
+
+        return `
+          <button type="button" class="route-card ${isSelected ? 'selected' : ''}" data-route-id="${route.id}">
+            <div class="route-card-left">
+              <span class="route-rank-badge ${isBest ? 'recommended' : ''}">${isBest ? 'BEST #1' : `#${index + 1}`}</span>
+              <div class="route-card-info">
+                <span class="route-card-name">${escapeHTML(route.name)}</span>
+                <span class="route-card-meta">${route.miles} mi &bull; ${route.durationHours}h &bull; ${hazardSummary} &bull; Peak ${route.peakWind} mph</span>
+              </div>
+            </div>
+            <div class="route-card-right">
+              <span class="route-risk-pill ${maxInfo.key}">${maxInfo.label}</span>
+              <span class="route-avg-score">${route.avgRisk.toFixed(2)} avg</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      routeRankingList.querySelectorAll('.route-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedRouteId = card.getAttribute('data-route-id');
+          renderRouteSimulator();
+        });
+      });
+
+      const bestRoute = ranked[0];
+      const loadRuleNote = activeLoadLb > 40000
+        ? 'Load >40k lb: 35–44 mph wind = Severe, 45+ = No Travel'
+        : activeLoadLb > 30000
+          ? 'Load >30k lb: 45–54 mph wind escalated to No Travel'
+          : 'Standard wind thresholds active (<30k lb)';
+      if (routeSummaryFooter) {
+        routeSummaryFooter.textContent = `Recommended: ${bestRoute.name} (${bestRoute.avgRisk.toFixed(2)} avg risk) • ${loadRuleNote}`;
+      }
+    }
+
+    loadChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        loadChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeLoadLb = Number(chip.getAttribute('data-load'));
+        renderRouteSimulator();
+      });
     });
 
-    let progress = 0;
-    scanFill.style.width = '0%';
-    
-    const interval = setInterval(() => {
-      progress += 2;
-      scanFill.style.width = `${progress}%`;
+    hourBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        hourBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeHourOffset = Number(btn.getAttribute('data-hour'));
+        renderRouteSimulator();
+      });
+    });
 
-      if (progress < 30) {
-        scanStatus.textContent = 'Extracting tab DOM text nodes...';
-        pageNodes[0].classList.add('scanning');
-      } else if (progress < 60) {
-        scanStatus.textContent = 'Parsing linguistics structures...';
-        pageNodes[0].classList.remove('scanning');
-        pageNodes[1].classList.add('scanning');
-      } else if (progress < 85) {
-        scanStatus.textContent = 'Running NLTK feature analysis...';
-        pageNodes[1].classList.remove('scanning');
-        pageNodes[2].classList.add('scanning');
-      } else if (progress < 100) {
-        scanStatus.textContent = 'Calculating markers vector matrix...';
-        pageNodes[2].classList.remove('scanning');
-      } else {
-        clearInterval(interval);
-        
-        // Scan Done
-        scanProgressContainer.classList.add('hide');
-        scanResultsContainer.classList.remove('hide');
-        btnScanDom.disabled = false;
-        
-        // Highlight flagged nodes (Nodes containing sensational elements)
-        pageNodes[0].classList.add('flagged');
-        pageNodes[1].classList.add('flagged');
-        
-        metricNodes.textContent = '3';
-        metricFlags.textContent = '2';
-      }
-    }, 50);
-  });
+    renderRouteSimulator();
+  }
 
   // ==========================================================================
   // WIDGET 2: Smart Street Light IoT Chart (Canvas implementation)
