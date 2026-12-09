@@ -1686,6 +1686,155 @@
     .dm-term-line input::placeholder { color: #6f6c66; }
     .dm-term-line input:focus { border-color: var(--acid); }
 
+    /* ---------- work rows with live demos ---------- */
+    .work-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: clamp(16px, 2.4vw, 40px);
+      align-items: start;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .work-item > .panel {
+      grid-template-columns: 58px minmax(0, 1fr);
+      padding: clamp(24px, 3vw, 40px) clamp(10px, 1.4vw, 20px);
+      border-bottom: 0;
+      align-self: stretch;
+    }
+
+    .panel-main { min-width: 0; }
+
+    .work-item .panel-links {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .panel-links a {
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      min-height: 46px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .panel-links a.is-primary {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .panel-links a:hover {
+      background: transparent;
+      color: var(--violet);
+      border-color: var(--violet);
+    }
+
+    .panel-links a.is-primary:hover {
+      background: var(--violet);
+      color: #fff;
+      border-color: var(--violet);
+    }
+
+    .panel:hover .panel-links a.is-primary,
+    .panel:focus-within .panel-links a.is-primary {
+      background: var(--on-acid);
+      color: var(--acid);
+      border-color: var(--on-acid);
+    }
+
+    .panel:hover .panel-links a:hover,
+    .panel:focus-within .panel-links a:hover {
+      background: #0a0a0b;
+      color: var(--acid);
+      border-color: #0a0a0b;
+    }
+
+    .panel-links .note {
+      display: inline-flex;
+      align-items: center;
+      min-height: 46px;
+      padding: 0 16px;
+      border: 1px dashed var(--line);
+    }
+
+    .work-demo {
+      align-self: start;
+      margin: clamp(24px, 3vw, 40px) 0;
+      gap: 12px;
+    }
+
+    .work-demo .demo-head h3 { font-size: clamp(1rem, 1.4vw, 1.25rem); }
+
+    .demo-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: #76a83d;
+      box-shadow: 0 0 0 3px rgba(118, 168, 61, .2);
+      vertical-align: middle;
+    }
+
+    @media (max-width: 1120px) {
+      .work-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+      }
+
+      .work-item > .panel { padding-bottom: clamp(18px, 2.4vw, 28px); }
+
+      .work-demo { margin: 0 0 clamp(26px, 4vw, 40px); }
+    }
+
+    @media (max-width: 720px) {
+      .work-item > .panel {
+        grid-template-columns: 42px minmax(0, 1fr);
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      .work-demo { padding: 14px 12px; }
+
+      .panel-links a,
+      .panel-links .note {
+        min-height: 48px;
+        font-size: 11px;
+        padding: 0 14px;
+      }
+    }
+
+    .mark {
+      text-transform: none;
+      letter-spacing: 0.08em;
+      font-size: 12px;
+    }
+
+    #demo-shell { max-width: 880px; }
+
+    @media (pointer: coarse) {
+      .chip,
+      .dm-btn,
+      .node { min-height: 44px; }
+    }
+
+    @media (max-width: 720px) {
+      .mark {
+        font-size: 11.5px;
+        letter-spacing: 0.06em;
+      }
+    }
+
     @media print {
       .js .rise {
         opacity: 1;
@@ -1709,7 +1858,7 @@
   <div class="cursor" id="cursor" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a class="mark" href="#top"><i></i>K. Anaswin Raj</a>
+    <a class="mark" href="#top"><i></i>anaswin.dev</a>
     <nav class="topnav" aria-label="Sections">
       <a href="#work">Work</a>
       <a href="#lab">Lab</a>
@@ -1789,129 +1938,34 @@
       <div class="sec-head">
         <span class="n mono">01</span>
         <h2>Selected <em>work</em></h2>
-        <span class="tail">Three builds / 2025 to 2026</span>
+        <span class="tail">Three builds / 2025 to 2026 / live demos alongside</span>
       </div>
 
-      <article class="panel rise">
-        <div class="num">01</div>
-        <div>
-                  <div class="pv pv--route">
-          <div class="pv-top">
-            <span class="pv-label mono">Three corridors / Chicago to Denver</span>
-            <span class="sticker sticker--lime">Weather scored</span>
-          </div>
-          <svg class="pv-svg" viewBox="0 0 420 96" role="img"
-            aria-label="Diagram of three routes drawn as lines, each scored by hazardous miles">
-            <circle cx="14" cy="48" r="3.5" fill="currentColor"></circle>
-            <circle cx="406" cy="48" r="3.5" fill="currentColor"></circle>
-            <path d="M14 40 C 90 30, 150 44, 210 36 S 330 30, 406 40" fill="none" stroke="#8fa32b" stroke-width="3"></path>
-            <path d="M14 56 C 90 62, 150 50, 210 60 S 330 66, 406 54" fill="none" stroke="#d8a13a" stroke-width="3"></path>
-            <path d="M14 72 C 90 80, 150 66, 210 76 S 330 84, 406 70" fill="none" stroke="#d1503c" stroke-width="3"></path>
-          </svg>
-          <p class="pv-cap mono">Diagram of the comparison: one line per corridor, colour is the worst hazard band on
-            that stretch.</p>
-        </div>
-          <span class="kind">Full-stack / Geospatial routing</span>
-          <h3>Spotter Trip Planner</h3>
-          <p>
-            A weather-aware truck router built with React and Django REST Framework. It compares three OSRM driving
+      <article class="work-item rise">
+        <div class="panel">
+          <div class="num">01</div>
+          <div class="panel-main">
+            <span class="kind">Full-stack / Geospatial routing</span>
+            <h3>Spotter Trip Planner</h3>
+            <p>
+              A weather-aware truck router built with React and Django REST Framework. It compares three OSRM driving
             routes, samples Open-Meteo wind, rain and snow at checkpoint ETAs adjusted for load weight, then ranks
             corridors by fewest hazardous miles.
-          </p>
-          <div class="tags">
-            <span>React 18</span><span>Django REST</span><span>Leaflet</span><span>OSRM</span><span>Open-Meteo</span>
+            </p>
+            <div class="tags">
+              <span>React 18</span><span>Django REST</span><span>Leaflet</span><span>OSRM</span><span>Open-Meteo</span>
+            </div>
+            <div class="panel-links">
+              <a class="is-primary" href="https://spotter-trip-planner-kappa.vercel.app" target="_blank" rel="noopener noreferrer">Live demo &nearr;</a>
+              <a href="https://github.com/Anaswin/spotter-trip-planner" target="_blank" rel="noopener noreferrer">Code &nearr;</a>
+            </div>
           </div>
         </div>
-        <div class="panel-links">
-          <a href="https://spotter-trip-planner-kappa.vercel.app" target="_blank" rel="noopener noreferrer">Live demo
-            &nearr;</a>
-          <a href="https://github.com/Anaswin/spotter-trip-planner" target="_blank" rel="noopener noreferrer">Code
-            &nearr;</a>
-        </div>
-      </article>
 
-      <article class="panel rise">
-        <div class="num">02</div>
-        <div>
-                  <div class="pv pv--file">
-          <div class="pv-top">
-            <span class="pv-label mono">Upload / duplicate check</span>
-            <span class="sticker sticker--pink">No clones</span>
-          </div>
-          <div class="file-window">
-            <div class="window-dots"><i></i><i></i><i></i></div>
-            <div class="file-row"><span class="file-icon">PDF</span><b>project-brief.pdf</b><small>2.4 MB</small></div>
-            <div class="file-row"><span class="file-icon file-alt">ZIP</span><b>assets-folder.zip</b><small>18 MB</small></div>
-            <div class="file-row is-dup"><span class="file-icon">PDF</span><b>project-brief-copy.pdf</b><small
-                class="dup-flag">duplicate?</small></div>
-            <div class="hash-line"><span>SHA256 MATCH DETECTED</span><span>&#10003;</span></div>
-          </div>
-          <p class="pv-cap mono">Diagram of the real flow: hash the file, compare it, flag the copy before it is
-            stored.</p>
-        </div>
-          <span class="kind">Flask / Python API</span>
-          <h3>Cloud File Storage</h3>
-          <p>
-            A file hosting platform with PBKDF2 password hashing, SHA256 duplicate detection, share links that can be
-            password protected and time limited, full file versioning, and a 30-day soft-delete trash that clears
-            itself.
-          </p>
-          <div class="tags">
-            <span>Flask</span><span>SQLAlchemy</span><span>PBKDF2</span><span>SHA256</span>
-          </div>
-        </div>
-        <div class="panel-links">
-          <a href="https://cloud-handling.vercel.app/" target="_blank" rel="noopener noreferrer">Live demo &nearr;</a>
-          <a href="https://github.com/Anaswin/cloud-handling" target="_blank" rel="noopener noreferrer">Code
-            &nearr;</a>
-        </div>
-      </article>
-
-      <article class="panel rise">
-        <div class="num">03</div>
-        <div>
-                  <div class="pv pv--grid">
-          <div class="pv-top">
-            <span class="pv-label mono">Node grid / power draw</span>
-            <span class="sticker sticker--lime">12 nodes</span>
-          </div>
-          <div class="node-grid">
-            <i style="--h:54%"></i><i style="--h:72%"></i><i style="--h:41%"></i><i style="--h:88%"></i>
-            <i style="--h:63%"></i><i style="--h:34%"></i><i style="--h:79%"></i><i style="--h:58%"></i>
-            <i style="--h:46%"></i><i style="--h:91%"></i><i style="--h:67%"></i><i style="--h:38%"></i>
-          </div>
-          <p class="pv-cap mono">Diagram of the dashboard view: one bar per street-light node, height is power draw.</p>
-        </div>
-          <span class="kind">Full-stack / IoT dashboard</span>
-          <h3>Smart Street Light Dashboard</h3>
-          <p>
-            A monitoring interface for a grid of IoT street-light nodes. A Django REST backend serves time-series power
-            data to a React dashboard that tracks live load, savings and node status as readings come in.
-          </p>
-          <div class="tags">
-            <span>Django REST</span><span>React</span><span>IoT gateway</span><span>Time-series</span>
-          </div>
-        </div>
-        <div class="panel-links">
-          <span class="note">No public repo yet</span>
-        </div>
-      </article>
-    </section>
-
-
-    <section class="section" id="lab">
-      <div class="sec-head">
-        <span class="n mono">03</span>
-        <h2>Lab</h2>
-        <span class="tail">Live widgets / simulated data</span>
-      </div>
-
-        <div class="lab-grid">
-
-          <article class="demo demo-wide" id="demo-route">
-            <header class="demo-head">
+        <div class="demo work-demo" id="demo-route">
+          <header class="demo-head">
               <h3>Weather-aware route ranker</h3>
-              <span class="demo-tag mono">01 / Spotter</span>
+              <span class="demo-tag mono"><span class="demo-dot" aria-hidden="true"></span>Live demo / simulated</span>
             </header>
             <p class="demo-sub">Three corridors from Chicago to Denver. Change the load and the forecast hour; the
               scoring uses the same wind, rain and snow thresholds as the app.</p>
@@ -1932,12 +1986,34 @@
             <ol class="rank-list" id="dm-rank" aria-live="polite"></ol>
             <p class="demo-note">Simulated: sample weather, scored in your browser. The real app calls OSRM and
               Open-Meteo.</p>
-          </article>
+        </div>
+      </article>
 
-          <article class="demo" id="demo-share">
-            <header class="demo-head">
+      <article class="work-item rise">
+        <div class="panel">
+          <div class="num">02</div>
+          <div class="panel-main">
+            <span class="kind">Flask / Python API</span>
+            <h3>Cloud File Storage</h3>
+            <p>
+              A file hosting platform with PBKDF2 password hashing, SHA256 duplicate detection, share links that can be
+            password protected and time limited, full file versioning, and a 30-day soft-delete trash that clears
+            itself.
+            </p>
+            <div class="tags">
+              <span>Flask</span><span>SQLAlchemy</span><span>PBKDF2</span><span>SHA256</span>
+            </div>
+            <div class="panel-links">
+              <a class="is-primary" href="https://cloud-handling.vercel.app/" target="_blank" rel="noopener noreferrer">Live demo &nearr;</a>
+              <a href="https://github.com/Anaswin/cloud-handling" target="_blank" rel="noopener noreferrer">Code &nearr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo work-demo" id="demo-share">
+          <header class="demo-head">
               <h3>Share link</h3>
-              <span class="demo-tag mono">02 / Cloud files</span>
+              <span class="demo-tag mono"><span class="demo-dot" aria-hidden="true"></span>Live demo / simulated</span>
             </header>
             <p class="demo-sub">Pick a lifetime and an optional password. The key derivation runs here, in your
               browser.</p>
@@ -1958,12 +2034,32 @@
             <div class="dm-out" id="dm-out" aria-live="polite"></div>
             <p class="demo-note">Demo link, not a real URL. The password hash is real PBKDF2-SHA256, computed
               locally.</p>
-          </article>
+        </div>
+      </article>
 
-          <article class="demo" id="demo-iot">
-            <header class="demo-head">
+      <article class="work-item rise">
+        <div class="panel">
+          <div class="num">03</div>
+          <div class="panel-main">
+            <span class="kind">Full-stack / IoT dashboard</span>
+            <h3>Smart Street Light Dashboard</h3>
+            <p>
+              A monitoring interface for a grid of IoT street-light nodes. A Django REST backend serves time-series power
+            data to a React dashboard that tracks live load, savings and node status as readings come in.
+            </p>
+            <div class="tags">
+              <span>Django REST</span><span>React</span><span>IoT gateway</span><span>Time-series</span>
+            </div>
+            <div class="panel-links">
+              <span class="note">No public repo yet</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo work-demo" id="demo-iot">
+          <header class="demo-head">
               <h3>Node telemetry</h3>
-              <span class="demo-tag mono">03 / Street lights</span>
+              <span class="demo-tag mono"><span class="demo-dot" aria-hidden="true"></span>Live demo / simulated</span>
             </header>
             <p class="demo-sub">Three simulated nodes, one reading a second. Tap a node to take it offline.</p>
             <canvas id="dm-spark" width="640" height="180"
@@ -1971,12 +2067,23 @@
             <div class="dm-total" id="dm-total"></div>
             <div class="dm-nodes" id="dm-nodes"></div>
             <p class="demo-note">Simulated readings. The real dashboard reads a Django REST time-series API.</p>
-          </article>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="lab">
+      <div class="sec-head">
+        <span class="n mono">02</span>
+        <h2>Lab</h2>
+        <span class="tail">Toy shell / runs in your browser</span>
+      </div>
+
+        <div class="lab-grid">
 
           <article class="demo demo-wide" id="demo-shell">
             <header class="demo-head">
               <h3>Shell</h3>
-              <span class="demo-tag mono">04 / Toy</span>
+              <span class="demo-tag mono">Toy / runs in your browser</span>
             </header>
             <div class="dm-term">
               <div class="dm-term-out" id="dm-term-out"></div>
@@ -1994,7 +2101,7 @@
 
     <section class="section" id="stack">
       <div class="sec-head">
-        <span class="n mono">02</span>
+        <span class="n mono">03</span>
         <h2>Stack</h2>
         <span class="tail">What I build with, not percentages</span>
       </div>
