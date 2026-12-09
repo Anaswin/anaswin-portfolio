@@ -428,6 +428,16 @@
       color: #fff;
     }
 
+    .btn .dl {
+      font-size: 13px;
+      line-height: 1;
+      transform: translateY(-1px);
+    }
+
+    .resume-cta {
+      margin-top: 20px;
+    }
+
     .scroll-hint {
       position: absolute;
       left: var(--pad);
@@ -1598,6 +1608,12 @@
         padding-top: 84px;
       }
 
+      .hero-actions .btn[download] {
+        flex: 1 1 100%;
+        justify-content: center;
+        order: 3;
+      }
+
       .name {
         font-size: clamp(3rem, 18.4vw, 5.4rem);
       }
@@ -2171,6 +2187,8 @@
           </p>
           <div class="hero-actions">
             <a class="btn btn-solid magnetic" href="#work">See the work</a>
+            <a class="btn magnetic" href="K-Anaswin-Raj-Resume.pdf" download="K-Anaswin-Raj-Resume.pdf">Download
+              resume <span class="dl" aria-hidden="true">&darr;</span></a>
             <a class="btn magnetic" href="mailto:anaswinot@gmail.com">Email me</a>
           </div>
         </div>
@@ -2494,6 +2512,8 @@
             <a href="https://www.linkedin.com/in/anaswin-raj" target="_blank" rel="noopener noreferrer">LinkedIn
               &nearr;</a>
           </div>
+          <a class="btn resume-cta" href="K-Anaswin-Raj-Resume.pdf" download="K-Anaswin-Raj-Resume.pdf">Download
+            resume <span class="dl" aria-hidden="true">&darr;</span></a>
         </div>
 
         <div class="form rise">
