@@ -285,10 +285,10 @@
       max-height: 760px;
       right: -10vw;
       top: 6vh;
-      background: radial-gradient(circle, rgba(124, 92, 255, 0.34), rgba(124, 92, 255, 0) 62%);
-      filter: blur(10px);
+      background: radial-gradient(circle, rgba(124, 92, 255, 0.34), rgba(124, 92, 255, 0) 60%);
       pointer-events: none;
       z-index: 0;
+      will-change: transform;
     }
 
     .hero-inner {
@@ -2130,6 +2130,290 @@
       .sec-head .n, .sec-head h2, .sec-head .tail { opacity: 1 !important; transform: none !important; }
       html.theme-anim, html.theme-anim * { transition: none !important; }
     }
+
+    /* ---------- lab: request inspector ---------- */
+    .ri-waterfall {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 2px;
+    }
+
+    .ri-hop {
+      display: grid;
+      grid-template-columns: minmax(82px, 32%) minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: .62rem;
+      letter-spacing: .03em;
+      color: var(--muted);
+    }
+
+    .ri-hop .ri-name {
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ri-track {
+      position: relative;
+      display: block;
+      height: 11px;
+      background: var(--ghost);
+      border: 1px solid var(--line);
+    }
+
+    .ri-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      background: var(--violet);
+      transition: width .22s ease, left .22s ease;
+    }
+
+    .ri-hop[data-kind="db"] .ri-bar { background: var(--acid); }
+
+    html[data-theme="light"] .ri-hop[data-kind="db"] .ri-bar,
+    html[data-theme="sand"] .ri-hop[data-kind="db"] .ri-bar { background: #9dc400; }
+
+    .ri-hop .ri-ms {
+      text-align: right;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ri-status {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: .66rem;
+      line-height: 1.5;
+      color: var(--muted);
+      min-height: 1.4em;
+      word-break: break-word;
+    }
+
+    .ri-status b { color: var(--acid-ink); font-weight: 600; }
+
+    .ri-code {
+      margin: 0;
+      padding: 11px 12px;
+      background: var(--bg-3);
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: .68rem;
+      line-height: 1.6;
+      color: var(--fg);
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      max-height: 240px;
+      overflow: auto;
+    }
+
+    .ri-code .k { color: var(--violet); }
+    .ri-code .s { color: var(--acid-ink); }
+    .ri-code .b { color: var(--warn); }
+    .ri-code .n { color: var(--fg); }
+    .ri-code .ri-wait { color: var(--muted); }
+
+    /* ---------- lab: sort bench ---------- */
+    .sb-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 148px;
+      padding-top: 4px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    html[data-theme="light"],
+    html[data-theme="sand"] { --sb: #8fbb00; }
+
+    .sb-bar {
+      flex: 1 1 0;
+      min-width: 2px;
+      height: 0;
+      background: var(--sb, var(--dm-1));
+      box-shadow: inset 0 0 0 1px rgba(10, 10, 11, .18);
+    }
+
+    .sb-bar.cmp { background: var(--violet); }
+
+    .sb-bar.done { box-shadow: inset 0 0 0 1px rgba(10, 10, 11, .1); }
+
+    .sb-msg {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: .7rem;
+      line-height: 1.5;
+      min-height: 3.2em;
+      color: var(--fg);
+    }
+
+    .sb-msg b { color: var(--acid-ink); font-weight: 600; }
+    .sb-msg .dim { color: var(--muted); }
+
+    .sb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .sb-bars { height: 118px; }
+      .ri-code { font-size: .64rem; max-height: 232px; }
+    }
+
+    /* ---------- mouse layer: trailing dot, spotlight, card tilt ---------- */
+    html.mouse-layer * { cursor: none; }
+    html.mouse-layer input,
+    html.mouse-layer textarea { cursor: text; }
+
+    .cursor-trail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--acid);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 119;
+      transform: translate(-50%, -50%);
+      transition: opacity .3s ease;
+    }
+
+    .cursor-trail.on { opacity: .85; }
+
+    .cursor.press:not(.big) {
+      width: 15px;
+      height: 15px;
+      background: rgba(204, 255, 0, .35);
+    }
+
+    .spotlight {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 780px;
+      height: 780px;
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 44;
+      transform: translate(-50%, -50%);
+      transition: opacity .45s ease;
+      background: radial-gradient(circle, rgba(204, 255, 0, .13), rgba(204, 255, 0, .05) 44%, rgba(204, 255, 0, 0) 66%);
+      will-change: transform;
+    }
+
+    .spotlight.on { opacity: 1; }
+
+    html[data-theme="light"] .spotlight,
+    html[data-theme="sand"] .spotlight {
+      background: radial-gradient(circle, rgba(124, 92, 255, .1), rgba(124, 92, 255, .035) 44%, rgba(124, 92, 255, 0) 66%);
+    }
+
+    .tilt {
+      position: relative;
+      transition: transform .45s cubic-bezier(.2, .7, .3, 1), box-shadow .45s ease,
+        background .25s ease, color .25s ease;
+    }
+
+    .tilt.tilting {
+      transition: transform .1s linear, box-shadow .35s ease, background .25s ease, color .25s ease;
+      box-shadow: 0 30px 64px rgba(0, 0, 0, .48);
+      z-index: 3;
+    }
+
+    html[data-theme="light"] .tilt.tilting,
+    html[data-theme="sand"] .tilt.tilting { box-shadow: 0 26px 54px rgba(60, 50, 20, .22); }
+
+    .tilt::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .4s ease;
+      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 64%);
+    }
+
+    .tilt.tilting::after { opacity: 1; }
+
+    @media (hover: none) {
+      .cursor-trail,
+      .spotlight { display: none; }
+    }
+
+    /* ---------- mouse layer: background depth ---------- */
+    /* ---------- typed heading reveal ---------- */
+    .sec-head h2 {
+      clip-path: inset(0 100% 0 0);
+      transition: opacity 0.6s 0.05s ease, transform 0.7s 0.05s cubic-bezier(0.16, 1, 0.3, 1),
+        clip-path 0.9s steps(24, end) 0.08s;
+    }
+
+    .sec-head.in h2 { clip-path: inset(0 0 0 0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sec-head h2 { clip-path: none; }
+    }
+
+    html:not(.mouse-layer) .depth { display: none; }
+
+    .depth {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .depth-blob {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+    }
+
+    .depth-blob.b1 {
+      width: 54vw;
+      height: 54vw;
+      left: -10vw;
+      top: 6vh;
+      background: radial-gradient(circle, rgba(204, 255, 0, .12), rgba(204, 255, 0, 0) 64%);
+    }
+
+    .depth-blob.b2 {
+      width: 48vw;
+      height: 48vw;
+      right: -8vw;
+      top: 34vh;
+      background: radial-gradient(circle, rgba(124, 92, 255, .18), rgba(124, 92, 255, 0) 64%);
+    }
+
+    .depth-blob.b3 {
+      width: 40vw;
+      height: 40vw;
+      left: 26vw;
+      bottom: -12vh;
+      background: radial-gradient(circle, rgba(243, 166, 198, .12), rgba(243, 166, 198, 0) 64%);
+    }
+
+    html[data-theme="light"] .depth-blob.b1,
+    html[data-theme="sand"] .depth-blob.b1 { background: radial-gradient(circle, rgba(183, 224, 0, .16), rgba(183, 224, 0, 0) 64%); }
+
+    html[data-theme="light"] .depth-blob.b2,
+    html[data-theme="sand"] .depth-blob.b2 { background: radial-gradient(circle, rgba(124, 92, 255, .1), rgba(124, 92, 255, 0) 64%); }
+
+    html[data-theme="light"] .depth-blob.b3,
+    html[data-theme="sand"] .depth-blob.b3 { background: radial-gradient(circle, rgba(230, 120, 160, .1), rgba(230, 120, 160, 0) 64%); }
   </style>
 </head>
 
@@ -2138,6 +2422,13 @@
   <a class="skip" href="#work">Skip to work</a>
   <div class="progress" id="progress" aria-hidden="true"></div>
   <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <div class="cursor-trail" id="cursor-trail" aria-hidden="true"></div>
+  <div class="spotlight" id="spotlight" aria-hidden="true"></div>
+  <div class="depth" aria-hidden="true">
+    <span class="depth-blob b1"></span>
+    <span class="depth-blob b2"></span>
+    <span class="depth-blob b3"></span>
+  </div>
 
   <header class="topbar">
     <a class="mark" href="#top"><i></i>anaswin.dev</a>
@@ -2424,6 +2715,71 @@
             <p class="demo-note">Each frame is one call. A perfect drop gives a little width back. Best is saved only in this browser.</p>
           </article>
 
+          <article class="demo" id="demo-request">
+            <header class="demo-head">
+              <h3>Request inspector</h3>
+              <span class="demo-tag mono">Demo / fake API, real shape</span>
+            </header>
+            <p class="demo-sub">Pick an endpoint and send it. The waterfall shows where the time goes on the way to a
+              Django view and back.</p>
+            <div class="demo-controls">
+              <div class="ctl" role="group" aria-label="Endpoint">
+                <span class="ctl-label mono">Endpoint</span>
+                <button class="chip" type="button" data-ep="projects" aria-pressed="true">/projects</button>
+                <button class="chip" type="button" data-ep="skills" aria-pressed="false">/skills</button>
+                <button class="chip" type="button" data-ep="now" aria-pressed="false">/now</button>
+              </div>
+              <div class="ctl" role="group" aria-label="Cache">
+                <span class="ctl-label mono">Cache</span>
+                <button class="chip" type="button" data-cache="cold" aria-pressed="true">cold</button>
+                <button class="chip" type="button" data-cache="warm" aria-pressed="false">warm</button>
+              </div>
+            </div>
+            <button class="dm-btn" type="button" id="ri-send">Send request</button>
+            <div class="ri-waterfall" id="ri-waterfall"></div>
+            <p class="ri-status" id="ri-status" aria-live="polite"></p>
+            <pre class="ri-code" id="ri-code"></pre>
+            <p class="demo-note">A fake API, but the JSON is the same shape the real endpoints would return. Nothing
+              leaves your browser.</p>
+          </article>
+
+          <article class="demo" id="demo-sort">
+            <header class="demo-head">
+              <h3>Sort bench</h3>
+              <span class="demo-tag mono">Demo / watch it sort</span>
+            </header>
+            <p class="demo-sub">Four sorting algorithms, one bar per value. Pick one and watch the comparisons add
+              up.</p>
+            <div class="demo-controls">
+              <div class="ctl" role="group" aria-label="Algorithm">
+                <span class="ctl-label mono">Sort</span>
+                <button class="chip" type="button" data-algo="bubble" aria-pressed="true">Bubble</button>
+                <button class="chip" type="button" data-algo="insertion" aria-pressed="false">Insertion</button>
+                <button class="chip" type="button" data-algo="quick" aria-pressed="false">Quick</button>
+                <button class="chip" type="button" data-algo="merge" aria-pressed="false">Merge</button>
+              </div>
+              <div class="ctl" role="group" aria-label="Bar count">
+                <span class="ctl-label mono">Bars</span>
+                <button class="chip" type="button" data-size="16" aria-pressed="true">16</button>
+                <button class="chip" type="button" data-size="24" aria-pressed="false">24</button>
+                <button class="chip" type="button" data-size="36" aria-pressed="false">36</button>
+              </div>
+              <div class="ctl" role="group" aria-label="Speed">
+                <span class="ctl-label mono">Speed</span>
+                <button class="chip" type="button" data-speed="1" aria-pressed="false">1&times;</button>
+                <button class="chip" type="button" data-speed="4" aria-pressed="true">4&times;</button>
+                <button class="chip" type="button" data-speed="12" aria-pressed="false">12&times;</button>
+              </div>
+            </div>
+            <div class="sb-bars" id="sb-bars" role="img" aria-label="Bar chart of 16 shuffled values"></div>
+            <p class="sb-msg" id="sb-msg" aria-live="polite"></p>
+            <div class="sb-actions">
+              <button class="dm-btn" type="button" id="sb-run">Run</button>
+              <button class="hf-skip" type="button" id="sb-shuffle">Shuffle</button>
+            </div>
+            <p class="demo-note">Plain JavaScript, no libraries. The counters are real comparisons and writes.</p>
+          </article>
+
         </div>
     </section>
 
@@ -2635,7 +2991,7 @@
       if (canvas && !reduce) {
         var ctx = canvas.getContext("2d");
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        var w = 0, h = 0, gap = 26;
+        var w = 0, h = 0, gap = 22;
         var pointer = { x: -999, y: -999, active: false };
         var dots = [];
 
@@ -2660,17 +3016,37 @@
 
         var draw = function () {
           ctx.clearRect(0, 0, w, h);
+          var R = 190;
+          var heroEl = canvas.parentNode;
+          var top = heroEl.getBoundingClientRect().top;
+          if (top > h || top + heroEl.offsetHeight < 0) return;
+
+          /* base grid: one path, one fill */
+          ctx.beginPath();
           for (var i = 0; i < dots.length; i += 2) {
-            var x = dots[i], y = dots[i + 1];
-            var a = 0.10;
-            if (pointer.active) {
-              var dx = x - pointer.x, dy = y - pointer.y;
-              var d = Math.sqrt(dx * dx + dy * dy);
-              if (d < 170) a = 0.10 + (1 - d / 170) * 0.55;
-            }
-            ctx.fillStyle = a > 0.3 ? "rgba(204,255,0," + a.toFixed(3) + ")" : "rgba(" + dotRGB + "," + a.toFixed(3) + ")";
-            ctx.fillRect(x, y, 1.6, 1.6);
+            ctx.rect(dots[i], dots[i + 1], 1.6, 1.6);
           }
+          ctx.fillStyle = "rgba(" + dotRGB + ",0.10)";
+          ctx.fill();
+
+          if (!pointer.active) return;
+
+          /* dots near the cursor swell, brighten and get pushed out */
+          ctx.beginPath();
+          for (var j = 0; j < dots.length; j += 2) {
+            var x = dots[j], y = dots[j + 1];
+            var dx = x - pointer.x, dy = y - pointer.y;
+            var d = Math.sqrt(dx * dx + dy * dy);
+            if (d >= R) continue;
+            var push = 1 - d / R;
+            var k = push * push * 22;
+            var ox = d > 0.5 ? (dx / d) * k : 0;
+            var oy = d > 0.5 ? (dy / d) * k : 0;
+            var size = 1.6 + push * 1.5;
+            ctx.rect(x + ox - (size - 1.6) / 2, y + oy - (size - 1.6) / 2, size, size);
+          }
+          ctx.fillStyle = "rgba(204,255,0,0.72)";
+          ctx.fill();
         };
 
         var running = true;
@@ -2702,24 +3078,149 @@
         }
       }
 
-      /* ---- cursor + magnetic controls ---- */
+      /* ---- mouse layer: cursor, trailing dot, spotlight, card tilt ---- */
       if (fine && !reduce) {
+        document.documentElement.classList.add("mouse-layer");
+
         var cursor = document.getElementById("cursor");
-        var cx = 0, cy = 0, tx = 0, ty = 0;
+        var trail = document.getElementById("cursor-trail");
+        var spot = document.getElementById("spotlight");
+        var tx = 0, ty = 0, px = 0, py = 0, sx = 0, sy = 0, seen = false, primed = false;
+
+        var show = function () {
+          if (seen) return;
+          seen = true;
+          cursor.classList.add("on");
+          if (trail) trail.classList.add("on");
+          if (spot) spot.classList.add("on");
+        };
+
+        var hide = function () {
+          seen = false;
+          cursor.classList.remove("on");
+          if (trail) trail.classList.remove("on");
+          if (spot) spot.classList.remove("on");
+          /* send the pointer home so every layer eases back to rest */
+          tx = window.innerWidth / 2;
+          ty = window.innerHeight / 2;
+        };
 
         window.addEventListener("pointermove", function (e) {
           tx = e.clientX;
           ty = e.clientY;
-          cursor.classList.add("on");
+          if (!primed) { primed = true; px = tx; py = ty; sx = tx; sy = ty; }
+          show();
+          /* the ring sits exactly under the pointer so clicks stay precise */
+          cursor.style.transform = "translate(" + tx + "px," + ty + "px) translate(-50%,-50%)";
         }, { passive: true });
 
+        window.addEventListener("pointerdown", function () { cursor.classList.add("press"); });
+        window.addEventListener("pointerup", function () { cursor.classList.remove("press"); });
+        document.addEventListener("pointerleave", hide);
+        window.addEventListener("blur", hide);
+
+        /* ---- depth: background drifts, the section under the pointer leans ---- */
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var secs = Array.prototype.slice.call(document.querySelectorAll(".hero, .section"));
+        var heroGlow = document.querySelector(".hero-glow");
+        var dotsC = document.getElementById("dots");
+        var blobs = Array.prototype.slice.call(document.querySelectorAll(".depth-blob"));
+        var boxes = [], activeSec = null;
+
+        var measure = function () {
+          vw = window.innerWidth;
+          vh = window.innerHeight;
+          boxes = secs.map(function (s) { return { el: s, top: s.offsetTop, h: s.offsetHeight }; });
+        };
+        measure();
+        window.addEventListener("resize", measure, { passive: true });
+        window.addEventListener("scroll", measure, { passive: true });
+        window.addEventListener("load", measure);
+
         var follow = function () {
-          cx += (tx - cx) * 0.18;
-          cy += (ty - cy) * 0.18;
-          cursor.style.transform = "translate(" + cx + "px," + cy + "px) translate(-50%,-50%)";
+          px += (tx - px) * 0.13;
+          py += (ty - py) * 0.13;
+          if (trail) {
+            var dx = tx - px, dy = ty - py;
+            var sp = Math.sqrt(dx * dx + dy * dy);
+            var st = Math.min(sp / 46, 1.4);
+            var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+            trail.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px) translate(-50%,-50%) rotate(" +
+              ang.toFixed(0) + "deg) scale(" + (1 + st).toFixed(2) + "," + (1 - st * 0.32).toFixed(2) + ")";
+          }
+          if (spot) {
+            sx += (tx - sx) * 0.16;
+            sy += (ty - sy) * 0.16;
+            spot.style.transform = "translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px) translate(-50%,-50%)";
+          }
+
+          var put = function (el, val) {
+            if (el.__last !== val) { el.__last = val; el.style.transform = val; }
+          };
+          var nx = (tx - vw / 2) / (vw / 2);
+          var ny = (ty - vh / 2) / (vh / 2);
+          var i;
+
+          var tsec = performance.now() / 1000;
+          for (i = 0; i < blobs.length; i++) {
+            var k = 40 + i * 30;
+            var ax = Math.sin(tsec * (0.21 + i * 0.05) + i * 2.1) * (16 + i * 7);
+            var ay = Math.cos(tsec * (0.16 + i * 0.04) + i * 1.3) * (12 + i * 6);
+            put(blobs[i], "translate3d(" + (-nx * k + ax).toFixed(1) + "px," +
+              (-ny * k * 0.7 + ay).toFixed(1) + "px,0)");
+          }
+
+          if (heroGlow) {
+            put(heroGlow, "translate3d(" + (nx * 46).toFixed(1) + "px," +
+              (((window.pageYOffset || 0) * 0.12) + ny * 30).toFixed(1) + "px,0)");
+          }
+          if (dotsC) put(dotsC, "translate3d(" + (nx * 20).toFixed(1) + "px," + (ny * 16).toFixed(1) + "px,0)");
+
+          var yDoc = (window.pageYOffset || 0) + ty;
+          var found = null;
+          for (i = 0; i < boxes.length; i++) {
+            if (yDoc >= boxes[i].top && yDoc < boxes[i].top + boxes[i].h) { found = boxes[i].el; break; }
+          }
+          if (found !== activeSec) {
+            if (activeSec) { activeSec.style.transform = ""; activeSec.__last = ""; }
+            activeSec = found;
+          }
+          if (activeSec && !activeSec.classList.contains("hero")) {
+            put(activeSec, "perspective(1500px) rotateY(" + (nx * 2.4).toFixed(2) + "deg) rotateX(" +
+              (-ny * 2).toFixed(2) + "deg) translate3d(" + (nx * 12).toFixed(1) + "px," + (ny * 9).toFixed(1) + "px,0)");
+          }
+
           requestAnimationFrame(follow);
         };
         follow();
+
+        /* cards lean toward the pointer and catch a little light */
+        Array.prototype.forEach.call(document.querySelectorAll(".demo, .panel"), function (card) {
+          card.classList.add("tilt");
+          var queued = false, mx = 0, my = 0;
+          var apply = function () {
+            queued = false;
+            var r = card.getBoundingClientRect();
+            var nx = (mx - r.left) / r.width - 0.5;
+            var ny = (my - r.top) / r.height - 0.5;
+            card.style.setProperty("--mx", (mx - r.left).toFixed(0) + "px");
+            card.style.setProperty("--my", (my - r.top).toFixed(0) + "px");
+            card.style.transform = "perspective(900px) rotateX(" + (-ny * 12).toFixed(2) + "deg) rotateY(" +
+              (nx * 15).toFixed(2) + "deg) translate3d(0,-14px,0) scale(1.02)";
+          };
+          card.addEventListener("pointerenter", function () { card.classList.add("tilting"); });
+          card.addEventListener("pointermove", function (e) {
+            mx = e.clientX;
+            my = e.clientY;
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(apply);
+          });
+          card.addEventListener("pointerleave", function () {
+            card.classList.remove("tilting");
+            card.style.transform = "";
+          });
+        });
 
         Array.prototype.forEach.call(document.querySelectorAll("a,button,.panel,.stack-row"), function (el) {
           el.addEventListener("pointerenter", function () { cursor.classList.add("big"); });
@@ -3526,6 +4027,432 @@
 })();
 </script>
 <script>
+  /* ---------- lab: request inspector, sort bench ---------- */
+  (function () {
+    "use strict";
+    var $ = function (s, r) { return (r || document).querySelector(s); };
+    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var esc = function (s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    };
+    var now = function () {
+      return (window.performance && performance.now) ? performance.now() : Date.now();
+    };
+
+    /* ===== 1. request inspector ========================================== */
+    var riCard = $("#demo-request");
+    if (riCard) {
+      var riWrap = $("#ri-waterfall"), riStatus = $("#ri-status");
+      var riCode = $("#ri-code"), riSend = $("#ri-send");
+      var riEp = "projects", riWarm = false;
+
+      var RI = {
+        projects: {
+          path: "/api/projects",
+          hops: [["React fetch()", 2, "client"], ["Django REST view", 14, "api"], ["MySQL query", 44, "db"], ["JSON to DOM", 2, "client"]],
+          text: [
+            "{",
+            '  "count": 3,',
+            '  "results": [',
+            '    { "id": "spotter", "stack": ["React 18", "Django REST", "Leaflet"] },',
+            '    { "id": "cloud-storage", "stack": ["Flask", "SQLAlchemy", "PBKDF2"] },',
+            '    { "id": "street-light", "stack": ["Django REST", "React", "IoT gateway"] }',
+            "  ],",
+            '  "links": "github.com/Anaswin"',
+            "}"
+          ].join("\n")
+        },
+        skills: {
+          path: "/api/skills",
+          hops: [["React fetch()", 2, "client"], ["Django REST view", 9, "api"], ["MySQL query", 31, "db"], ["JSON to DOM", 2, "client"]],
+          text: [
+            "{",
+            '  "languages": ["Python", "JavaScript ES6+", "Java", "SQL"],',
+            '  "backend": ["Django", "Django REST", "Flask", "SQLAlchemy"],',
+            '  "frontend": ["React", "Leaflet", "Canvas charts"],',
+            '  "practice": ["REST API design", "MySQL", "pytest", "Git"]',
+            "}"
+          ].join("\n")
+        },
+        now: {
+          path: "/api/now",
+          hops: [["React fetch()", 2, "client"], ["Django REST view", 7, "api"], ["MySQL query", 18, "db"], ["JSON to DOM", 2, "client"]],
+          text: [
+            "{",
+            '  "status": "available for full-time work",',
+            '  "based_in": "New Mahe, Kerala",',
+            '  "timezone": "IST (UTC+5:30)",',
+            '  "studying": ["CCNA", "cloud and DevOps basics"],',
+            '  "contact": "anaswinot@gmail.com"',
+            "}"
+          ].join("\n")
+        }
+      };
+
+      function jsonHL(text) {
+        return text.replace(
+          /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g,
+          function (m, str, colon, lit, num) {
+            if (str) {
+              return '<span class="' + (colon ? "k" : "s") + '">' + esc(str) + "</span>" + (colon ? esc(colon) : "");
+            }
+            if (lit) return '<span class="b">' + lit + "</span>";
+            if (num) return '<span class="n">' + num + "</span>";
+            return m;
+          }
+        );
+      }
+
+      function riPlan() {
+        var hops = RI[riEp].hops, rows = [], total = 0;
+        hops.forEach(function (h) {
+          var ms = h[1];
+          if (h[2] === "db" && riWarm) ms = Math.max(2, Math.round(ms * 0.12));
+          if (!reduce) ms = Math.max(1, ms + Math.round((Math.random() - 0.5) * 4));
+          rows.push({ name: h[0], kind: h[2], ms: ms, start: total });
+          total += ms;
+        });
+        return { total: total, rows: rows };
+      }
+
+      function riDraw(plan, animate) {
+        riWrap.innerHTML = "";
+        plan.rows.forEach(function (r, i) {
+          var row = document.createElement("div");
+          row.className = "ri-hop";
+          row.setAttribute("data-kind", r.kind);
+
+          var name = document.createElement("span");
+          name.className = "ri-name";
+          name.textContent = r.name;
+
+          var track = document.createElement("span");
+          track.className = "ri-track";
+          var bar = document.createElement("i");
+          bar.className = "ri-bar";
+          track.appendChild(bar);
+
+          var ms = document.createElement("span");
+          ms.className = "ri-ms";
+
+          row.appendChild(name);
+          row.appendChild(track);
+          row.appendChild(ms);
+          riWrap.appendChild(row);
+
+          var paint = function () {
+            bar.style.left = (r.start / plan.total * 100).toFixed(2) + "%";
+            bar.style.width = Math.max(4, r.ms / plan.total * 100).toFixed(2) + "%";
+            ms.textContent = r.ms + " ms";
+          };
+          if (animate) setTimeout(paint, 110 + i * 120);
+          else paint();
+        });
+      }
+
+      function riRespond(plan) {
+        var body = RI[riEp].text;
+        var bytes = typeof Blob === "function" ? new Blob([body]).size : body.length;
+        riStatus.innerHTML = "HTTP/1.1 <b>200 OK</b> &middot; " + plan.total + " ms &middot; " +
+          bytes.toLocaleString("en-IN") + " B &middot; x-cache: <b>" + (riWarm ? "HIT" : "MISS") + "</b>";
+        riCode.innerHTML = jsonHL(body);
+      }
+
+      function riRun(animate) {
+        var plan = riPlan();
+        riDraw(plan, animate);
+        if (!animate) { riRespond(plan); return; }
+        riStatus.textContent = "Sending " + RI[riEp].path + " ...";
+        riCode.innerHTML = '<span class="ri-wait">waiting for the response</span>';
+        setTimeout(function () { riRespond(plan); }, 110 + plan.rows.length * 120 + 90);
+      }
+
+      riSend.addEventListener("click", function () { riRun(!reduce); });
+
+      $$("[data-ep]", riCard).forEach(function (b) {
+        b.addEventListener("click", function () {
+          riEp = b.getAttribute("data-ep");
+          $$("[data-ep]", riCard).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+          riRun(false);
+        });
+      });
+
+      $$("[data-cache]", riCard).forEach(function (b) {
+        b.addEventListener("click", function () {
+          riWarm = b.getAttribute("data-cache") === "warm";
+          $$("[data-cache]", riCard).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+          riRun(false);
+        });
+      });
+
+      riRun(false);
+    }
+
+    /* ===== 2. sort bench ================================================= */
+    var sbCard = $("#demo-sort");
+    if (sbCard) {
+      var sbWrap = $("#sb-bars"), sbMsg = $("#sb-msg");
+      var sbRun = $("#sb-run"), sbShuffle = $("#sb-shuffle");
+      var LABEL = { bubble: "Bubble", insertion: "Insertion", quick: "Quick", merge: "Merge" };
+      var sb = {
+        algo: "bubble", size: 16, speed: 4, vals: [], bars: [], ops: [],
+        pos: 0, live: false, raf: 0, cmp: 0, writes: 0, t0: 0, sorted: false
+      };
+      var marks = [];
+
+      function bubbleOps(a) {
+        var ops = [], n = a.length, i, j, t, swapped;
+        for (i = 0; i < n - 1; i++) {
+          swapped = false;
+          for (j = 0; j < n - 1 - i; j++) {
+            ops.push({ t: "c", i: j, j: j + 1 });
+            if (a[j] > a[j + 1]) {
+              t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+              ops.push({ t: "s", i: j, j: j + 1 });
+              swapped = true;
+            }
+          }
+          if (!swapped) break;
+        }
+        return ops;
+      }
+
+      function insertionOps(a) {
+        var ops = [], n = a.length, i, j, key;
+        for (i = 1; i < n; i++) {
+          key = a[i];
+          j = i - 1;
+          while (j >= 0) {
+            ops.push({ t: "c", i: j, j: j + 1 });
+            if (a[j] > key) {
+              a[j + 1] = a[j];
+              ops.push({ t: "w", i: j + 1, v: a[j] });
+              j--;
+            } else break;
+          }
+          a[j + 1] = key;
+          ops.push({ t: "w", i: j + 1, v: key });
+        }
+        return ops;
+      }
+
+      function quickOps(a) {
+        var ops = [];
+        function part(lo, hi) {
+          var pivot = a[hi], i = lo - 1, j, t;
+          for (j = lo; j < hi; j++) {
+            ops.push({ t: "c", i: j, j: hi });
+            if (a[j] <= pivot) {
+              i++;
+              if (i !== j) {
+                t = a[i]; a[i] = a[j]; a[j] = t;
+                ops.push({ t: "s", i: i, j: j });
+              }
+            }
+          }
+          if (i + 1 !== hi) {
+            t = a[i + 1]; a[i + 1] = a[hi]; a[hi] = t;
+            ops.push({ t: "s", i: i + 1, j: hi });
+          }
+          return i + 1;
+        }
+        function sort(lo, hi) {
+          if (lo < hi) {
+            var p = part(lo, hi);
+            sort(lo, p - 1);
+            sort(p + 1, hi);
+          }
+        }
+        sort(0, a.length - 1);
+        return ops;
+      }
+
+      function mergeOps(a) {
+        var ops = [];
+        function sort(lo, hi) {
+          if (hi - lo < 1) return;
+          var mid = (lo + hi) >> 1;
+          sort(lo, mid);
+          sort(mid + 1, hi);
+          var left = a.slice(lo, mid + 1), right = a.slice(mid + 1, hi + 1);
+          var i = 0, j = 0, k = lo;
+          while (i < left.length && j < right.length) {
+            ops.push({ t: "c", i: k, j: -1 });
+            if (left[i] <= right[j]) a[k] = left[i++];
+            else a[k] = right[j++];
+            ops.push({ t: "w", i: k, v: a[k] });
+            k++;
+          }
+          while (i < left.length) { a[k] = left[i++]; ops.push({ t: "w", i: k, v: a[k] }); k++; }
+          while (j < right.length) { a[k] = right[j++]; ops.push({ t: "w", i: k, v: a[k] }); k++; }
+        }
+        sort(0, a.length - 1);
+        return ops;
+      }
+
+      var GEN = { bubble: bubbleOps, insertion: insertionOps, quick: quickOps, merge: mergeOps };
+
+      function mark(i, j) {
+        marks.forEach(function (b) { b.classList.remove("cmp"); });
+        marks = [];
+        [i, j].forEach(function (k) {
+          if (k >= 0 && sb.bars[k]) { sb.bars[k].classList.add("cmp"); marks.push(sb.bars[k]); }
+        });
+      }
+
+      function build() {
+        var n = sb.size, vals = [], i, j, k, t;
+        for (i = 1; i <= n; i++) vals.push(i);
+        for (j = n - 1; j > 0; j--) {
+          k = Math.floor(Math.random() * (j + 1));
+          t = vals[j]; vals[j] = vals[k]; vals[k] = t;
+        }
+        sb.vals = vals;
+        sbWrap.innerHTML = "";
+        sb.bars = vals.map(function (v) {
+          var d = document.createElement("div");
+          d.className = "sb-bar";
+          d.style.height = (v / n * 100).toFixed(2) + "%";
+          sbWrap.appendChild(d);
+          return d;
+        });
+        sbWrap.classList.remove("sorted");
+        sbWrap.setAttribute("aria-label", "Bar chart of " + n + " shuffled values");
+        sb.sorted = false;
+        sb.pos = 0;
+        sb.cmp = 0;
+        sb.writes = 0;
+        marks = [];
+      }
+
+      function stop() {
+        sb.live = false;
+        if (sb.raf) cancelAnimationFrame(sb.raf);
+        sbRun.disabled = false;
+        sbRun.textContent = "Run";
+      }
+
+      function idle() {
+        sbMsg.innerHTML = '<span class="dim">' + LABEL[sb.algo] + " sort on " + sb.size + " bars. Press Run.</span>";
+      }
+
+      function count() {
+        sbMsg.innerHTML = "<b>" + sb.cmp + "</b> comparisons &middot; <b>" + sb.writes + "</b> writes";
+      }
+
+      function step(op) {
+        var n = sb.size, t;
+        if (op.t === "c") {
+          sb.cmp++;
+          mark(op.i, op.j);
+          return;
+        }
+        sb.writes++;
+        if (op.t === "s") {
+          t = sb.vals[op.i]; sb.vals[op.i] = sb.vals[op.j]; sb.vals[op.j] = t;
+          sb.bars[op.i].style.height = (sb.vals[op.i] / n * 100).toFixed(2) + "%";
+          sb.bars[op.j].style.height = (sb.vals[op.j] / n * 100).toFixed(2) + "%";
+          mark(op.i, op.j);
+        } else {
+          sb.vals[op.i] = op.v;
+          sb.bars[op.i].style.height = (op.v / n * 100).toFixed(2) + "%";
+          mark(op.i, -1);
+        }
+      }
+
+      function done() {
+        var ms = now() - sb.t0;
+        sb.live = false;
+        if (sb.raf) cancelAnimationFrame(sb.raf);
+        marks.forEach(function (b) { b.classList.remove("cmp"); });
+        marks = [];
+        sb.bars.forEach(function (b) { b.classList.add("done"); });
+        sbWrap.classList.add("sorted");
+        sbWrap.setAttribute("aria-label", "Sorted bar chart of " + sb.size + " values");
+        sb.sorted = true;
+        sbRun.disabled = false;
+        sbRun.textContent = "Run again";
+        sbMsg.innerHTML = "<b>" + LABEL[sb.algo] + "</b> sorted " + sb.size + " bars" +
+          (ms < 30 ? "" : " in " + (ms / 1000).toFixed(2) + "s") +
+          " &middot; " + sb.cmp + " comparisons &middot; " + sb.writes + " writes";
+      }
+
+      function frame() {
+        if (!sb.live) return;
+        var n = 0;
+        while (n < sb.speed && sb.pos < sb.ops.length) { step(sb.ops[sb.pos++]); n++; }
+        count();
+        if (sb.pos >= sb.ops.length) { done(); return; }
+        sb.raf = requestAnimationFrame(frame);
+      }
+
+      function start() {
+        if (sb.live) return;
+        if (sb.sorted) build();
+        sb.ops = GEN[sb.algo](sb.vals.slice());
+        sb.pos = 0;
+        sb.cmp = 0;
+        sb.writes = 0;
+        marks = [];
+        sb.bars.forEach(function (b) { b.classList.remove("done", "cmp"); });
+        sbWrap.classList.remove("sorted");
+        sb.live = true;
+        sbRun.disabled = true;
+        sbRun.textContent = "Sorting...";
+        sb.t0 = now();
+        if (reduce) {
+          while (sb.pos < sb.ops.length) step(sb.ops[sb.pos++]);
+          done();
+          return;
+        }
+        sb.raf = requestAnimationFrame(frame);
+      }
+
+      sbRun.addEventListener("click", start);
+
+      sbShuffle.addEventListener("click", function () {
+        stop();
+        build();
+        idle();
+      });
+
+      $$("[data-algo]", sbCard).forEach(function (b) {
+        b.addEventListener("click", function () {
+          sb.algo = b.getAttribute("data-algo");
+          $$("[data-algo]", sbCard).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+          stop();
+          build();
+          idle();
+        });
+      });
+
+      $$("[data-size]", sbCard).forEach(function (b) {
+        b.addEventListener("click", function () {
+          sb.size = parseInt(b.getAttribute("data-size"), 10) || 16;
+          $$("[data-size]", sbCard).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+          stop();
+          build();
+          idle();
+        });
+      });
+
+      $$("[data-speed]", sbCard).forEach(function (b) {
+        b.addEventListener("click", function () {
+          sb.speed = parseInt(b.getAttribute("data-speed"), 10) || 4;
+          $$("[data-speed]", sbCard).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        });
+      });
+
+      build();
+      idle();
+    }
+  })();
+</script>
+
+<script>
   /* ---------- motion layer: section reveals, theme cross-fade, gentle parallax ---------- */
   (function () {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3552,22 +4479,8 @@
       });
     }
 
-    var glow = document.querySelector('.hero-glow');
-    var hero = document.querySelector('.hero');
-    if (!reduce && glow && hero) {
-      var ticking = false;
-      var paint = function () {
-        ticking = false;
-        var y = window.pageYOffset;
-        if (y > hero.offsetHeight + 240) return;
-        glow.style.transform = 'translate3d(0,' + (y * 0.12).toFixed(1) + 'px,0)';
-      };
-      window.addEventListener('scroll', function () {
-        if (!ticking) { ticking = true; requestAnimationFrame(paint); }
-      }, { passive: true });
-    }
   })();
 </script>
 </body>
 
-  </html>
+                                  </html>
