@@ -2518,7 +2518,7 @@
       <div class="sec-head">
         <span class="n mono">01</span>
         <h2>Selected <em>work</em></h2>
-        <span class="tail">Three builds / 2025 to 2026 / live demos alongside</span>
+        <span class="tail">Four builds / 2025 to 2026 / live demos alongside</span>
       </div>
 
       <article class="work-item rise">
@@ -2647,6 +2647,57 @@
             <div class="dm-total" id="dm-total"></div>
             <div class="dm-nodes" id="dm-nodes"></div>
             <p class="demo-note">Simulated readings. The real dashboard reads a Django REST time-series API.</p>
+        </div>
+      </article>
+
+      <article class="work-item rise">
+        <div class="panel">
+          <div class="num">04</div>
+          <div class="panel-main">
+            <span class="kind">Django / E-commerce and POS</span>
+            <h3>Malabar Hardware Co.</h3>
+            <p>
+              A Django e-commerce and point-of-sale build for a hardware shop in Kerala: storefront, cart,
+            cash-on-delivery checkout and order tracking, plus the staff dashboard behind it for inventory, stock
+            control, orders and PDF invoices.
+            </p>
+            <div class="tags">
+              <span>Django</span><span>Python</span><span>JavaScript</span><span>HTML / CSS</span><span>PDF invoices</span>
+            </div>
+            <div class="panel-links">
+              <a class="is-primary" href="https://malabar-hardware.vercel.app" target="_blank" rel="noopener noreferrer">Live demo &nearr;</a>
+              <a href="https://github.com/Anaswin/malabar-hardware" target="_blank" rel="noopener noreferrer">Code &nearr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo work-demo" id="demo-shop">
+          <header class="demo-head">
+              <h3>Counter bill</h3>
+              <span class="demo-tag mono"><span class="demo-dot" aria-hidden="true"></span>Live demo / simulated</span>
+            </header>
+            <p class="demo-sub">Three lines from the counter sale screen. Change a quantity and the bill and the stock
+              count update.</p>
+            <div class="demo-controls">
+              <div class="ctl" role="group" aria-label="Claw hammer quantity">
+                <span class="ctl-label mono">Claw hammer</span>
+                <button class="chip" type="button" data-line="0" data-step="-1" aria-label="One fewer claw hammer">&minus;</button>
+                <button class="chip" type="button" data-line="0" data-step="1" aria-label="One more claw hammer">+</button>
+              </div>
+              <div class="ctl" role="group" aria-label="Door hinge quantity">
+                <span class="ctl-label mono">Door hinge</span>
+                <button class="chip" type="button" data-line="1" data-step="-1" aria-label="One fewer door hinge">&minus;</button>
+                <button class="chip" type="button" data-line="1" data-step="1" aria-label="One more door hinge">+</button>
+              </div>
+              <div class="ctl" role="group" aria-label="Wall paint quantity">
+                <span class="ctl-label mono">Wall paint, 4 L</span>
+                <button class="chip" type="button" data-line="2" data-step="-1" aria-label="One fewer wall paint">&minus;</button>
+                <button class="chip" type="button" data-line="2" data-step="1" aria-label="One more wall paint">+</button>
+              </div>
+            </div>
+            <div class="dm-out" id="dm-bill" aria-live="polite"></div>
+            <p class="demo-note">Simulated: sample items and prices, totalled in your browser. The real app totals the
+              sale in Django and renders the invoice as a PDF.</p>
         </div>
       </article>
     </section>
@@ -2829,7 +2880,7 @@
       <div class="about-grid">
         <p class="statement" id="statement">
           I finished an MCA at Kannur University in 2026 after a BSc in Computer Science with Mathematics and
-          Statistics. Most of what I know came from building these three projects and then fixing what broke. I am
+          Statistics. Most of what I know came from building these four projects and then fixing what broke. I am
           most useful where a backend, a database and an interface meet.
         </p>
 
@@ -4006,6 +4057,36 @@
       csStart.disabled = false; csStart.textContent = 'Start';
     });
     csReset();
+  }
+
+  /* 8. counter bill -------------------------------------------------------- */
+  var billOut = $('#dm-bill');
+  if (billOut) {
+    var BILL = [
+      { name: 'Claw hammer', price: 590, qty: 2, stock: 18 },
+      { name: 'Door hinge', price: 145, qty: 6, stock: 40 },
+      { name: 'Wall paint, 4 L', price: 1150, qty: 1, stock: 7 }
+    ];
+    var inr = function (n) { return '\u20b9 ' + n.toLocaleString('en-IN'); };
+    var paintBill = function () {
+      var total = 0, lines = [];
+      BILL.forEach(function (l) {
+        total += l.price * l.qty;
+        lines.push(l.name + ' &times; ' + l.qty + ' <span>' + inr(l.price * l.qty) + '</span>');
+      });
+      var left = BILL.map(function (l) { return l.stock - l.qty; }).join(' &middot; ');
+      billOut.innerHTML = lines.join('<br>') + '<br><b>Total ' + inr(total) + '</b>' +
+        '<br><span>Bill #0042 &middot; cash on delivery &middot; stock left ' + left + '</span>';
+    };
+    $$('.chip[data-line]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = parseInt(b.getAttribute('data-line'), 10);
+        var step = parseInt(b.getAttribute('data-step'), 10);
+        BILL[i].qty = Math.max(1, Math.min(BILL[i].stock, BILL[i].qty + step));
+        paintBill();
+      });
+    });
+    paintBill();
   }
 
 })();
