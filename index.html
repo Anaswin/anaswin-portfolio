@@ -1584,6 +1584,12 @@
       }
     }
 
+    @media (max-width: 480px) {
+      .clock {
+        display: none;
+      }
+    }
+
     @media (max-width: 720px) {
       body {
         font-size: 16px;
@@ -1593,12 +1599,13 @@
         display: none;
       }
 
-      .topnav a:last-child {
+      .topnav a:last-child,
+      .topnav a:nth-last-child(2) {
         display: inline;
       }
 
       .topnav {
-        gap: 0;
+        gap: 12px;
         margin-left: auto;
         margin-right: 14px;
       }
@@ -2413,6 +2420,7 @@
       <a href="#stack">Stack</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
+      <a href="https://github.com/Anaswin" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
     <div class="theme-wrap">
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Choose a colour theme"
@@ -4439,4 +4447,4 @@
 </script>
 </body>
 
-</html>
+        </html>
