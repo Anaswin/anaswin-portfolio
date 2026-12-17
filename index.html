@@ -2473,7 +2473,6 @@
 
       <span class="hero-sticker">Open to work &#10035;</span>
       <div class="hero-inner">
-        <div class="eyebrow mono"><span class="live" aria-hidden="true"></span>Portfolio 2026 &nbsp;/&nbsp; <b>Open for work</b></div>
         <h1 class="name" id="name" aria-label="Anaswin Raj K">
           <span class="line" data-text="ANASWIN"></span>
           <span class="line" data-text="RAJ K"></span>
@@ -4620,46 +4619,38 @@
       };
     }
 
-    function drawFigure(fx, fy, fh) {
+    function drawTree(bx, by, height, rand) {
       tctx.save();
       tctx.globalCompositeOperation = 'source-over';
-      tctx.fillStyle = 'rgba(5,5,7,0.95)';
-      tctx.beginPath();
-      tctx.arc(fx, fy - fh * 0.885, fh * 0.055, 0, Math.PI * 2);
-      tctx.fill();
-      tctx.beginPath();
-      tctx.moveTo(fx - fh * 0.040, fy - fh * 0.845);
-      tctx.quadraticCurveTo(fx - fh * 0.112, fy - fh * 0.775, fx - fh * 0.098, fy - fh * 0.60);
-      tctx.lineTo(fx - fh * 0.072, fy - fh * 0.42);
-      tctx.lineTo(fx + fh * 0.072, fy - fh * 0.42);
-      tctx.lineTo(fx + fh * 0.098, fy - fh * 0.60);
-      tctx.quadraticCurveTo(fx + fh * 0.112, fy - fh * 0.775, fx + fh * 0.040, fy - fh * 0.845);
-      tctx.closePath();
-      tctx.fill();
-      tctx.beginPath();
-      tctx.moveTo(fx - fh * 0.066, fy - fh * 0.435);
-      tctx.lineTo(fx - fh * 0.006, fy - fh * 0.435);
-      tctx.lineTo(fx - fh * 0.016, fy);
-      tctx.lineTo(fx - fh * 0.062, fy);
-      tctx.closePath();
-      tctx.fill();
-      tctx.beginPath();
-      tctx.moveTo(fx + fh * 0.006, fy - fh * 0.435);
-      tctx.lineTo(fx + fh * 0.066, fy - fh * 0.435);
-      tctx.lineTo(fx + fh * 0.062, fy);
-      tctx.lineTo(fx + fh * 0.016, fy);
-      tctx.closePath();
-      tctx.fill();
-      tctx.restore();
+      tctx.lineCap = 'round';
+      tctx.strokeStyle = 'rgba(5,5,7,0.97)';
 
-      tctx.save();
+      function branch(x, y, len, ang, w, depth) {
+        if (depth <= 0 || len < height * 0.012) return;
+        var nx = x + Math.cos(ang) * len;
+        var ny = y - Math.sin(ang) * len;
+        tctx.lineWidth = Math.max(0.6, w);
+        tctx.beginPath();
+        tctx.moveTo(x, y);
+        tctx.lineTo(nx, ny);
+        tctx.stroke();
+        var kids = depth > 6 ? 2 : (rand() > 0.30 ? 2 : 3);
+        for (var i = 0; i < kids; i++) {
+          var side = i === 0 ? 1 : (i === 1 ? -1 : (rand() > 0.5 ? 1 : -1));
+          var spread = 0.30 + rand() * 0.42;
+          var turn = side * spread * (0.80 + rand() * 0.45);
+          branch(nx, ny, len * (0.68 + rand() * 0.13), ang + turn, w * 0.64, depth - 1);
+        }
+      }
+
+      branch(bx, by, height * 0.32, Math.PI / 2, Math.max(1.2, height * 0.046), 8);
+
       tctx.globalCompositeOperation = 'lighter';
-      tctx.strokeStyle = 'rgba(255,255,255,0.28)';
-      tctx.lineWidth = Math.max(0.7, fh * 0.012);
+      tctx.strokeStyle = 'rgba(255,255,255,0.10)';
+      tctx.lineWidth = Math.max(0.7, height * 0.008);
       tctx.beginPath();
-      tctx.moveTo(fx - fh * 0.058, fy - fh * 0.80);
-      tctx.quadraticCurveTo(fx - fh * 0.120, fy - fh * 0.74, fx - fh * 0.100, fy - fh * 0.60);
-      tctx.lineTo(fx - fh * 0.074, fy - fh * 0.44);
+      tctx.moveTo(bx - height * 0.018, by);
+      tctx.lineTo(bx - height * 0.010, by - height * 0.30);
       tctx.stroke();
       tctx.restore();
     }
@@ -4704,32 +4695,34 @@
       tctx.restore();
 
       var rings = [];
-      var count = 36;
+      var count = 64;
       for (var i = 0; i < count; i++) {
         var t = i / (count - 1);
-        var rad = maxR * (0.06 + 0.94 * Math.pow(t, 1.55));
+        var rad = maxR * (0.045 + 0.955 * Math.pow(t, 1.75));
         var hot = rand();
-        var fade = t > 0.70 ? 0.5 : 1;
+        var fade = t > 0.62 ? 0.45 : 1;
         rings.push({
-          rad: rad * (1 + (rand() - 0.5) * 0.10),
-          dx: (rand() - 0.5) * maxR * 0.010,
-          dy: (rand() - 0.5) * maxR * 0.004,
-          a: (0.015 + 0.50 * Math.pow(1 - t, 3.4) + (hot > 0.80 ? 0.26 : 0) + (hot > 0.95 ? 0.16 : 0)) *
-            fade * (0.55 + rand() * 0.65),
-          w: (0.7 + rand() * 1.7) * scale * (1.1 - 0.4 * t),
-          col: t < 0.26 ? acid : (t > 0.55 ? violet : '#f2f7e8'),
-          sq: SQUASH * (0.94 + rand() * 0.12)
+          rad: rad * (1 + (rand() - 0.5) * 0.09),
+          dx: (rand() - 0.5) * maxR * 0.008,
+          dy: (rand() - 0.5) * maxR * 0.003,
+          a: (0.012 + 0.62 * Math.pow(1 - t, 3.6) + (hot > 0.86 ? 0.30 : 0) + (hot > 0.97 ? 0.18 : 0)) *
+            fade * (0.5 + rand() * 0.7),
+          w: (0.5 + rand() * 1.3) * scale * (1.05 - 0.35 * t),
+          col: t < 0.24 ? acid : (t > 0.52 ? violet : '#f2f7e8'),
+          sq: SQUASH * (0.94 + rand() * 0.12),
+          hot: hot > 0.86
         });
       }
 
-      for (var d = 0; d < 4; d++) {
-        var host = rings[3 + Math.floor(rand() * 14)];
+      for (var d = 0; d < 9; d++) {
+        var host = rings[2 + Math.floor(rand() * 22)];
         rings.push({
-          rad: host.rad * (1.012 + rand() * 0.022),
+          rad: host.rad * (1.006 + rand() * 0.016),
           dx: host.dx, dy: host.dy,
-          a: host.a * 0.7,
-          w: host.w * (0.5 + rand() * 0.4),
-          col: host.col, sq: host.sq
+          a: host.a * 0.72,
+          w: host.w * (0.45 + rand() * 0.4),
+          col: host.col, sq: host.sq,
+          hot: false
         });
       }
 
@@ -4741,13 +4734,20 @@
         tctx.save();
         tctx.translate(ring.dx, ring.dy);
         tctx.scale(1, ring.sq);
+        if (ring.hot) {
+          tctx.beginPath();
+          tctx.strokeStyle = rgba(ring.col, ring.a * 0.07);
+          tctx.lineWidth = ring.w * 22;
+          tctx.arc(0, 0, ring.rad, 0, Math.PI * 2);
+          tctx.stroke();
+        }
         tctx.beginPath();
-        tctx.strokeStyle = rgba(ring.col, ring.a * 0.14);
+        tctx.strokeStyle = rgba(ring.col, ring.a * 0.16);
         tctx.lineWidth = ring.w * 8;
         tctx.arc(0, 0, ring.rad, 0, Math.PI * 2);
         tctx.stroke();
         tctx.beginPath();
-        tctx.strokeStyle = rgba(ring.col, Math.min(0.9, ring.a));
+        tctx.strokeStyle = rgba(ring.col, Math.min(0.95, ring.a));
         tctx.lineWidth = ring.w;
         tctx.arc(0, 0, ring.rad, 0, Math.PI * 2);
         tctx.stroke();
@@ -4770,24 +4770,25 @@
 
       tctx.save();
       tctx.scale(1, SQUASH);
-      var pool = tctx.createRadialGradient(0, 0, 0, 0, 0, maxR * 0.62);
-      pool.addColorStop(0, rgba(acid, 0.20));
-      pool.addColorStop(0.55, rgba(acid, 0.05));
+      var pool = tctx.createRadialGradient(0, 0, 0, 0, 0, maxR * 0.78);
+      pool.addColorStop(0, rgba(acid, 0.34));
+      pool.addColorStop(0.35, rgba(acid, 0.12));
+      pool.addColorStop(0.70, rgba(acid, 0.03));
       pool.addColorStop(1, 'rgba(0,0,0,0)');
       tctx.fillStyle = pool;
       tctx.beginPath();
-      tctx.arc(0, 0, maxR * 0.62, 0, Math.PI * 2);
+      tctx.arc(0, 0, maxR * 0.78, 0, Math.PI * 2);
       tctx.fill();
-      var core = tctx.createRadialGradient(0, 0, 0, 0, 0, maxR * 0.26);
+      var core = tctx.createRadialGradient(0, 0, 0, 0, 0, maxR * 0.30);
       core.addColorStop(0, 'rgba(255,255,255,1)');
-      core.addColorStop(0.09, 'rgba(255,255,255,0.95)');
-      core.addColorStop(0.22, rgba(acid, 0.78));
-      core.addColorStop(0.46, rgba(acid, 0.30));
-      core.addColorStop(0.72, rgba(acid, 0.08));
+      core.addColorStop(0.10, 'rgba(255,255,255,1)');
+      core.addColorStop(0.20, rgba(acid, 0.92));
+      core.addColorStop(0.40, rgba(acid, 0.46));
+      core.addColorStop(0.66, rgba(acid, 0.14));
       core.addColorStop(1, 'rgba(0,0,0,0)');
       tctx.fillStyle = core;
       tctx.beginPath();
-      tctx.arc(0, 0, maxR * 0.26, 0, Math.PI * 2);
+      tctx.arc(0, 0, maxR * 0.30, 0, Math.PI * 2);
       tctx.fill();
       var streak = tctx.createLinearGradient(-maxR * 0.75, 0, maxR * 0.75, 0);
       streak.addColorStop(0, 'rgba(0,0,0,0)');
@@ -4812,7 +4813,17 @@
         { rad: rings[15].rad, sq: rings[15].sq, dir: -1, speed: 0.03, len: 0.5, col: acid, a: 0.20, w: 1.1 * scale }
       ];
 
-      drawFigure(cx, cy, H * 0.34);
+      tctx.save();
+      tctx.globalCompositeOperation = 'lighter';
+      var crownGlow = tctx.createRadialGradient(cx, cy - H * 0.34, 0, cx, cy - H * 0.34, H * 0.72);
+      crownGlow.addColorStop(0, rgba(acid, 0.10));
+      crownGlow.addColorStop(0.45, rgba(acid, 0.04));
+      crownGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      tctx.fillStyle = crownGlow;
+      tctx.fillRect(0, 0, W, H);
+      tctx.restore();
+
+      drawTree(cx, cy, H * 0.52, rand);
 
       var noise = document.createElement('canvas');
       noise.width = noise.height = 128;
