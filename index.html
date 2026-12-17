@@ -1491,23 +1491,144 @@
 
     /* ---------- footer ---------- */
     .footer {
-      border-top: 1px solid var(--line);
-      padding: 20px var(--pad);
+      position: relative;
+      background: #08080a;
+      color: #948f86;
+      padding: clamp(42px, 5vw, 64px) var(--pad) clamp(22px, 2.6vw, 30px);
+    }
+
+    /* the dark slab begins here; a hairline keeps the edge deliberate */
+    .footer::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1px;
+      background: rgba(255, 255, 255, .12);
+    }
+
+    .footer-inner {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: clamp(30px, 5vw, 90px);
+      max-width: 1240px;
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .footer-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .04em;
+      color: #f4f1e9;
+      text-decoration: none;
+    }
+
+    .footer-logo::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: var(--acid);
+      display: inline-block;
+    }
+
+    .footer-tag {
+      margin: 0;
+      max-width: 32ch;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #9c978d;
+    }
+
+    .footer-place {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: #6b6760;
+    }
+
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 26px;
+    }
+
+    .footer-col h2 {
+      margin: 0 0 13px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: #d6d2c9;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 9px;
+    }
+
+    .footer-col a {
+      font-size: 13.5px;
+      color: #918c83;
+      text-decoration: none;
+      transition: color .15s ease;
+    }
+
+    .footer-col a:hover,
+    .footer-col a:focus-visible {
+      color: #f4f1e9;
+    }
+
+    .footer-base {
+      position: relative;
+      margin-top: clamp(30px, 4vw, 52px);
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, .09);
       display: flex;
       flex-wrap: wrap;
       gap: 8px 26px;
       justify-content: space-between;
-      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #6b6760;
+    }
+
+    @media (max-width: 780px) {
+      .footer-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 34px;
+      }
+
+      .footer-cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 18px;
+      }
     }
 
     /* ---------- footer: long-exposure light trails ---------- */
     .exposure {
       position: relative;
       width: 100%;
-      height: clamp(140px, 16vw, 240px);
+      height: clamp(150px, 17vw, 250px);
       overflow: hidden;
-      background: #070709;
-      border-top: 1px solid var(--line);
+      background: #08080a;
       contain: paint;
     }
 
@@ -1523,8 +1644,8 @@
       inset: 0;
       pointer-events: none;
       background:
-        linear-gradient(to bottom, rgba(7, 7, 9, .55) 0%, rgba(7, 7, 9, 0) 22%),
-        linear-gradient(to bottom, rgba(7, 7, 9, 0) 74%, rgba(7, 7, 9, .45) 100%);
+        linear-gradient(to bottom, rgba(8, 8, 10, .55) 0%, rgba(8, 8, 10, 0) 22%),
+        linear-gradient(to bottom, rgba(8, 8, 10, 0) 74%, rgba(8, 8, 10, .45) 100%);
     }
 
     /* ---------- cursor ---------- */
@@ -2982,10 +3103,48 @@
     </section>
   </main>
 
-  <footer class="footer mono">
-    <span>&copy; 2026 Anaswin Raj K</span>
-    <span>Hand-written HTML, CSS and JS</span>
-    <span>New Mahe, Kerala</span>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="footer-logo" href="#top">anaswin.dev</a>
+        <p class="footer-tag">Python backends, React dashboards, and the automation in between.</p>
+        <span class="footer-place">New Mahe, Kerala</span>
+      </div>
+      <nav class="footer-cols" aria-label="Footer">
+        <div class="footer-col">
+          <h2>Work</h2>
+          <ul>
+            <li><a href="https://spotter-trip-planner-kappa.vercel.app" target="_blank" rel="noopener noreferrer">Spotter Trip Planner</a></li>
+            <li><a href="https://cloud-handling.vercel.app/" target="_blank" rel="noopener noreferrer">Cloud File Storage</a></li>
+            <li><a href="#work">Smart Street Light Dashboard</a></li>
+            <li><a href="https://malabar-hardware.vercel.app" target="_blank" rel="noopener noreferrer">Malabar Hardware Co.</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Page</h2>
+          <ul>
+            <li><a href="#work">Work</a></li>
+            <li><a href="#lab">Lab</a></li>
+            <li><a href="#stack">Stack</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Elsewhere</h2>
+          <ul>
+            <li><a href="https://github.com/Anaswin" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/anaswin-raj" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="mailto:anaswinot@gmail.com">Email</a></li>
+            <li><a href="K-Anaswin-Raj-Resume.pdf" download="K-Anaswin-Raj-Resume.pdf">Resume</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="footer-base">
+      <span>Hand-written HTML, CSS and JS</span>
+      <span>&copy; 2026 Anaswin Raj K</span>
+    </div>
   </footer>
 
   <div class="exposure" aria-hidden="true">
@@ -4586,29 +4745,72 @@
     var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var reduce = !!(mq && mq.matches);
 
+    var TAU = Math.PI * 2;
     var tex = document.createElement('canvas');
     var tctx = tex.getContext('2d');
-    var W = 1, H = 1, scale = 1, cx = 0, cy = 0, maxR = 0;
-    var SQUASH = 0.26;
+    var W = 1, H = 1, scale = 1, cx = 0, cy = 0, maxR = 0, discR = 0, fieldHalf = 0, squash = 0.12;
     var comets = [];
     var visible = false, raf = 0, lastFrame = 0, t0 = 0;
 
-    function pick(name, fallback) {
-      var v = (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim();
-      return v || fallback;
+    /* radial profile measured off the reference crop.
+       t is radius as a fraction of the outer edge of the field. */
+    var PROFILE = [
+      [0.000, [255, 249, 240]],
+      [0.055, [248, 238, 226]],
+      [0.105, [244, 220, 198]],
+      [0.150, [246, 200, 164]],
+      [0.200, [242, 176, 130]],
+      [0.245, [246, 138, 88]],
+      [0.280, [242, 96, 66]],
+      [0.305, [222, 40, 30]],
+      [0.335, [206, 20, 38]],
+      [0.375, [192, 15, 40]],
+      [0.415, [172, 15, 38]],
+      [0.450, [140, 18, 32]],
+      [0.478, [112, 26, 36]],
+      [0.500, [42, 16, 24]],
+      [0.535, [9, 4, 12]],
+      [0.575, [16, 22, 38]],
+      [0.605, [26, 36, 56]],
+      [0.640, [70, 90, 120]],
+      [0.675, [112, 132, 166]],
+      [0.705, [170, 184, 206]],
+      [0.722, [204, 214, 228]],
+      [0.748, [126, 140, 170]],
+      [0.790, [60, 82, 112]],
+      [0.845, [32, 48, 76]],
+      [0.900, [18, 26, 46]],
+      [0.950, [11, 15, 28]],
+      [1.000, [5, 5, 11]]
+    ];
+
+    function ramp(t) {
+      if (t <= 0) return PROFILE[0][1];
+      if (t >= 1) return PROFILE[PROFILE.length - 1][1];
+      for (var i = 1; i < PROFILE.length; i++) {
+        if (t <= PROFILE[i][0]) {
+          var a = PROFILE[i - 1], b = PROFILE[i];
+          var k = (t - a[0]) / (b[0] - a[0]);
+          return [
+            a[1][0] + (b[1][0] - a[1][0]) * k,
+            a[1][1] + (b[1][1] - a[1][1]) * k,
+            a[1][2] + (b[1][2] - a[1][2]) * k
+          ];
+        }
+      }
+      return PROFILE[PROFILE.length - 1][1];
     }
 
-    function toRgb(hex) {
-      var h = String(hex).replace('#', '');
-      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-      var n = parseInt(h, 16);
-      if (!isFinite(n)) return [204, 255, 0];
-      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    function rgba(c, a) {
+      return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')';
     }
 
-    function rgba(hex, a) {
-      var c = toRgb(hex);
-      return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+    function lift(c, k) {
+      return [c[0] + (255 - c[0]) * k, c[1] + (255 - c[1]) * k, c[2] + (255 - c[2]) * k];
+    }
+
+    function lum(c) {
+      return (c[0] * 0.3 + c[1] * 0.5 + c[2] * 0.2) / 255;
     }
 
     function seeded(seed) {
@@ -4620,236 +4822,381 @@
     }
 
     function drawTree(bx, by, height, rand) {
+      var crownY = by - height * 0.66;
+      var rx = Math.min(discR * 0.74, height * 1.12);
+      var ry = height * 0.40;
+
+      function envelope() {
+        var ang = rand() * TAU;
+        var rr = 0.10 + 0.90 * Math.sqrt(rand());
+        var wob = 0.86 + 0.11 * Math.sin(ang * 3.1 + 1.2) + 0.04 * Math.sin(ang * 7.3);
+        return {
+          rr: rr,
+          x: bx + Math.cos(ang) * rx * rr * wob,
+          y: crownY + Math.sin(ang) * ry * rr * (0.95 + 0.05 * Math.sin(ang * 5.0))
+        };
+      }
+
       tctx.save();
-      tctx.globalCompositeOperation = 'source-over';
       tctx.lineCap = 'round';
-      tctx.strokeStyle = 'rgba(5,5,7,0.97)';
+
+      /* the volume of the canopy, mottled rather than a hard silhouette */
+      tctx.globalCompositeOperation = 'source-over';
+      for (var m = 0; m < 2200; m++) {
+        var p1 = envelope();
+        if (rand() > 0.30 + 0.66 * (1 - p1.rr)) continue;
+        var sm = (2.4 + rand() * 8.0) * Math.max(0.5, scale * 0.7);
+        tctx.fillStyle = 'rgba(3,3,5,' + (0.10 + rand() * 0.24).toFixed(3) + ')';
+        tctx.beginPath();
+        tctx.arc(p1.x, p1.y, sm, 0, TAU);
+        tctx.fill();
+      }
+
+      /* leaves catching the light */
+      tctx.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < 9000; i++) {
+        var p2 = envelope();
+        if (rand() > 0.26 + 0.68 * (1 - p2.rr)) continue;
+        var warm = rand();
+        var cr = 196 + 46 * warm;
+        var cg = 202 + 34 * warm;
+        var cb = 210 + 26 * (1 - warm);
+        var sz = (0.35 + rand() * 1.0) * Math.max(0.6, scale * 0.8);
+        tctx.fillStyle = 'rgba(' + (cr | 0) + ',' + (cg | 0) + ',' + (cb | 0) + ',' + (0.04 + rand() * 0.20).toFixed(3) + ')';
+        tctx.beginPath();
+        tctx.arc(p2.x, p2.y, sz, 0, TAU);
+        tctx.fill();
+      }
+
+      /* then the tree itself, dark against the glow */
+      tctx.globalCompositeOperation = 'source-over';
+      tctx.strokeStyle = 'rgba(2,2,4,0.88)';
 
       function branch(x, y, len, ang, w, depth) {
-        if (depth <= 0 || len < height * 0.012) return;
+        if (depth <= 0 || len < height * 0.003) return;
         var nx = x + Math.cos(ang) * len;
         var ny = y - Math.sin(ang) * len;
-        tctx.lineWidth = Math.max(0.6, w);
+        tctx.lineWidth = Math.max(0.35, w);
         tctx.beginPath();
         tctx.moveTo(x, y);
         tctx.lineTo(nx, ny);
         tctx.stroke();
-        var kids = depth > 6 ? 2 : (rand() > 0.30 ? 2 : 3);
+        var kids = depth > 8 ? 2 : (rand() > 0.22 ? 2 : 3);
         for (var i = 0; i < kids; i++) {
           var side = i === 0 ? 1 : (i === 1 ? -1 : (rand() > 0.5 ? 1 : -1));
-          var spread = 0.30 + rand() * 0.42;
-          var turn = side * spread * (0.80 + rand() * 0.45);
-          branch(nx, ny, len * (0.68 + rand() * 0.13), ang + turn, w * 0.64, depth - 1);
+          var spread = 0.30 + rand() * 0.48;
+          var turn = side * spread * (0.72 + rand() * 0.5);
+          branch(nx, ny, len * (0.76 + rand() * 0.09), ang + turn, w * 0.72, depth - 1);
         }
       }
 
-      branch(bx, by, height * 0.32, Math.PI / 2, Math.max(1.2, height * 0.046), 8);
-
-      tctx.globalCompositeOperation = 'lighter';
-      tctx.strokeStyle = 'rgba(255,255,255,0.10)';
-      tctx.lineWidth = Math.max(0.7, height * 0.008);
+      /* trunk, flaring where it meets the light */
       tctx.beginPath();
-      tctx.moveTo(bx - height * 0.018, by);
-      tctx.lineTo(bx - height * 0.010, by - height * 0.30);
-      tctx.stroke();
+      tctx.moveTo(bx - height * 0.016, by + height * 0.012);
+      tctx.lineTo(bx - height * 0.028, by - height * 0.15);
+      tctx.lineTo(bx + height * 0.028, by - height * 0.15);
+      tctx.lineTo(bx + height * 0.016, by + height * 0.012);
+      tctx.closePath();
+      tctx.fillStyle = 'rgba(2,2,4,0.97)';
+      tctx.fill();
+
+      /* limbs fanning out from the crown of the trunk */
+      var limbs = [-1.15, -0.74, -0.32, 0.32, 0.74, 1.15];
+      for (var l = 0; l < limbs.length; l++) {
+        branch(
+          bx + Math.sin(limbs[l]) * height * 0.015,
+          by - height * 0.14,
+          height * 0.14,
+          Math.PI / 2 + limbs[l] * 0.60,
+          Math.max(0.8, height * 0.020),
+          10
+        );
+      }
+
+      /* a last scatter of lit leaves in front of the branches */
+      tctx.globalCompositeOperation = 'lighter';
+      for (var k = 0; k < 2600; k++) {
+        var p3 = envelope();
+        if (rand() > 0.16 + 0.64 * (1 - p3.rr)) continue;
+        var sz3 = (0.30 + rand() * 0.9) * Math.max(0.6, scale * 0.8);
+        tctx.fillStyle = 'rgba(210,218,228,' + (0.03 + rand() * 0.14).toFixed(3) + ')';
+        tctx.beginPath();
+        tctx.arc(p3.x, p3.y, sz3, 0, TAU);
+        tctx.fill();
+      }
+
+      /* shadow pooling under the trunk */
+      tctx.globalCompositeOperation = 'source-over';
+      tctx.fillStyle = 'rgba(2,2,4,0.45)';
+      tctx.beginPath();
+      tctx.ellipse(bx, by + height * 0.008, height * 0.075, height * 0.020, 0, 0, TAU);
+      tctx.fill();
+
       tctx.restore();
     }
 
     function build() {
       var cssW = wrap.clientWidth || 1200;
       var cssH = wrap.clientHeight || 200;
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      W = Math.max(320, Math.min(Math.round(cssW * dpr), 1600));
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(320, Math.min(Math.round(cssW * dpr), 2400));
       scale = W / cssW;
-      H = Math.max(80, Math.round(cssH * scale));
+      H = Math.max(90, Math.round(cssH * scale));
       tex.width = W;
       tex.height = H;
 
-      var acid = pick('--acid', '#ccff00');
-      var violet = pick('--violet', '#7c5cff');
+      maxR = W * 0.52;
+      discR = W * 0.235;
+      fieldHalf = Math.min(H * 0.30, W * 0.078);
+      squash = fieldHalf / maxR;
       cx = W * 0.5;
-      cy = H * 0.72;
-      maxR = W * 0.47;
-      var rand = seeded(4711);
+      cy = H * 0.68;
+      var rand = seeded(90210);
 
       tctx.setTransform(1, 0, 0, 1, 0, 0);
       tctx.globalCompositeOperation = 'source-over';
-      tctx.clearRect(0, 0, W, H);
+      tctx.globalAlpha = 1;
 
-      var ground = tctx.createLinearGradient(0, 0, 0, H);
-      ground.addColorStop(0, '#070709');
-      ground.addColorStop(0.55, '#0a0a0c');
-      ground.addColorStop(1, '#040405');
-      tctx.fillStyle = ground;
+      /* night */
+      var sky = tctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#08080a');
+      sky.addColorStop(0.6, '#090a0d');
+      sky.addColorStop(1, '#050507');
+      tctx.fillStyle = sky;
       tctx.fillRect(0, 0, W, H);
 
-      tctx.save();
-      tctx.globalCompositeOperation = 'lighter';
-      var haze = tctx.createRadialGradient(cx, cy - maxR * 0.06, 0, cx, cy - maxR * 0.06, maxR * 1.10);
-      haze.addColorStop(0, rgba(acid, 0.11));
-      haze.addColorStop(0.35, rgba(acid, 0.035));
-      haze.addColorStop(0.70, rgba(violet, 0.022));
-      haze.addColorStop(1, 'rgba(0,0,0,0)');
-      tctx.fillStyle = haze;
-      tctx.fillRect(0, 0, W, H);
-      tctx.restore();
-
-      var rings = [];
-      var count = 64;
-      for (var i = 0; i < count; i++) {
-        var t = i / (count - 1);
-        var rad = maxR * (0.045 + 0.955 * Math.pow(t, 1.75));
-        var hot = rand();
-        var fade = t > 0.62 ? 0.45 : 1;
-        rings.push({
-          rad: rad * (1 + (rand() - 0.5) * 0.09),
-          dx: (rand() - 0.5) * maxR * 0.008,
-          dy: (rand() - 0.5) * maxR * 0.003,
-          a: (0.012 + 0.62 * Math.pow(1 - t, 3.6) + (hot > 0.86 ? 0.30 : 0) + (hot > 0.97 ? 0.18 : 0)) *
-            fade * (0.5 + rand() * 0.7),
-          w: (0.5 + rand() * 1.3) * scale * (1.05 - 0.35 * t),
-          col: t < 0.24 ? acid : (t > 0.52 ? violet : '#f2f7e8'),
-          sq: SQUASH * (0.94 + rand() * 0.12),
-          hot: hot > 0.86
-        });
-      }
-
-      for (var d = 0; d < 9; d++) {
-        var host = rings[2 + Math.floor(rand() * 22)];
-        rings.push({
-          rad: host.rad * (1.006 + rand() * 0.016),
-          dx: host.dx, dy: host.dy,
-          a: host.a * 0.72,
-          w: host.w * (0.45 + rand() * 0.4),
-          col: host.col, sq: host.sq,
-          hot: false
-        });
-      }
-
+      /* the broad banded field, squashed into perspective */
       tctx.save();
       tctx.translate(cx, cy);
-      tctx.globalCompositeOperation = 'lighter';
-      tctx.lineCap = 'round';
-      rings.forEach(function (ring) {
-        tctx.save();
-        tctx.translate(ring.dx, ring.dy);
-        tctx.scale(1, ring.sq);
-        if (ring.hot) {
-          tctx.beginPath();
-          tctx.strokeStyle = rgba(ring.col, ring.a * 0.07);
-          tctx.lineWidth = ring.w * 22;
-          tctx.arc(0, 0, ring.rad, 0, Math.PI * 2);
-          tctx.stroke();
-        }
-        tctx.beginPath();
-        tctx.strokeStyle = rgba(ring.col, ring.a * 0.16);
-        tctx.lineWidth = ring.w * 8;
-        tctx.arc(0, 0, ring.rad, 0, Math.PI * 2);
-        tctx.stroke();
-        tctx.beginPath();
-        tctx.strokeStyle = rgba(ring.col, Math.min(0.95, ring.a));
-        tctx.lineWidth = ring.w;
-        tctx.arc(0, 0, ring.rad, 0, Math.PI * 2);
-        tctx.stroke();
-        tctx.restore();
-      });
+      tctx.scale(1, squash);
+      var field = tctx.createRadialGradient(0, 0, 0, 0, 0, maxR);
+      for (var i = 0; i < PROFILE.length; i++) {
+        field.addColorStop(PROFILE[i][0], rgba(PROFILE[i][1], 1));
+      }
+      tctx.fillStyle = field;
+      tctx.beginPath();
+      tctx.arc(0, 0, maxR, 0, TAU);
+      tctx.fill();
+      tctx.restore();
 
-      for (var m = 0; m < 4; m++) {
-        var rr = maxR * (0.2 + rand() * 0.7);
-        var a0 = rand() * Math.PI * 2;
-        var span = 0.4 + rand() * 1.1;
-        tctx.save();
-        tctx.scale(1, SQUASH * (0.95 + rand() * 0.1));
-        tctx.beginPath();
-        tctx.strokeStyle = rgba(rand() > 0.5 ? acid : violet, 0.022 + rand() * 0.022);
-        tctx.lineWidth = (12 + rand() * 16) * scale;
-        tctx.arc(0, 0, rr, a0, a0 + span);
-        tctx.stroke();
-        tctx.restore();
+      /* concentric light trails riding on the bands */
+      var ringCv = document.createElement('canvas');
+      ringCv.width = W;
+      ringCv.height = H;
+      var rctx = ringCv.getContext('2d');
+      rctx.translate(cx, cy);
+      rctx.scale(1, squash);
+      rctx.lineCap = 'round';
+
+      /* a ring drawn in short segments: bright at the front of the plane,
+         almost gone at the back, so the field reads as a floor in perspective */
+      function trail(r, col, alpha, w, segs) {
+        for (var s = 0; s < segs; s++) {
+          var a0 = s / segs * TAU;
+          var a1 = (s + 1) / segs * TAU + 0.02;
+          var mid = (a0 + a1) / 2;
+          var near = Math.max(0, Math.sin(mid));
+          var mod = 0.30 + 0.70 * Math.pow(near, 0.9);
+          rctx.beginPath();
+          rctx.strokeStyle = rgba(col, Math.min(0.95, alpha * mod * (0.65 + rand() * 0.7)));
+          rctx.lineWidth = Math.max(0.4, w * (0.5 + 0.95 * near));
+          rctx.arc(0, 0, r, a0, a1);
+          rctx.stroke();
+        }
+      }
+
+      var i2, t2, r2, c2;
+      /* broad painterly bands */
+      rctx.globalCompositeOperation = 'lighter';
+      for (i2 = 0; i2 < 34; i2++) {
+        t2 = 0.10 + 0.90 * Math.pow(rand(), 0.8);
+        r2 = maxR * t2;
+        c2 = ramp(t2);
+        trail(r2, lift(c2, 0.05 + rand() * 0.20), 0.05 + rand() * 0.10, (4 + rand() * 9) * scale * (1.1 - 0.4 * t2), 18);
+      }
+
+      /* the ring structure: alternating light and dark bands, like a record */
+      rctx.globalCompositeOperation = 'source-over';
+      for (i2 = 0; i2 < 190; i2++) {
+        t2 = 0.06 + 0.94 * Math.pow(rand(), 0.80);
+        r2 = maxR * (t2 + (rand() - 0.5) * 0.004);
+        c2 = ramp(t2);
+        var isBright = rand() > 0.42;
+        var c3 = isBright ? lift(c2, 0.20 + rand() * 0.42)
+                          : [c2[0] * 0.38, c2[1] * 0.38, c2[2] * 0.38];
+        trail(r2, c3, (isBright ? 0.30 : 0.42) + rand() * 0.30, (0.7 + rand() * 1.9) * scale * (1.15 - 0.45 * t2), 24);
+      }
+
+      /* extra rings through the red disc so the band reads banded, not flat */
+      for (i2 = 0; i2 < 80; i2++) {
+        t2 = 0.26 + rand() * 0.25;
+        r2 = maxR * t2;
+        c2 = ramp(t2);
+        trail(r2, lift(c2, 0.04 + rand() * 0.20), 0.10 + rand() * 0.16, (0.7 + rand() * 1.8) * scale, 24);
+      }
+
+      /* the white-hot run just outside the red disc, and its front arc */
+      for (i2 = 0; i2 < 22; i2++) {
+        r2 = maxR * (0.700 + rand() * 0.038);
+        trail(r2, [240, 248, 255], 0.10 + rand() * 0.20, (1.0 + rand() * 2.6) * scale, 22);
+      }
+      for (i2 = 0; i2 < 8; i2++) {
+        r2 = maxR * (0.545 + rand() * 0.075);
+        trail(r2, [255, 246, 232], 0.08 + rand() * 0.14, (0.8 + rand() * 1.6) * scale, 20);
+      }
+
+      /* a few dark gaps so the field is not perfectly even */
+      rctx.globalCompositeOperation = 'source-over';
+      for (i2 = 0; i2 < 170; i2++) {
+        t2 = 0.18 + rand() * 0.78;
+        r2 = maxR * t2;
+        for (var sd = 0; sd < 18; sd++) {
+          var a0d = sd / 18 * TAU;
+          var a1d = (sd + 1) / 18 * TAU + 0.02;
+          var midd = (a0d + a1d) / 2;
+          var neard = Math.max(0, Math.sin(midd));
+          rctx.beginPath();
+          rctx.strokeStyle = 'rgba(4,4,8,' + ((0.08 + rand() * 0.24) * (0.40 + 0.60 * neard)).toFixed(3) + ')';
+          rctx.lineWidth = (0.7 + rand() * 2.6) * scale;
+          rctx.arc(0, 0, r2, a0d, a1d);
+          rctx.stroke();
+        }
       }
 
       tctx.save();
-      tctx.scale(1, SQUASH);
-      var pool = tctx.createRadialGradient(0, 0, 0, 0, 0, maxR * 0.78);
-      pool.addColorStop(0, rgba(acid, 0.34));
-      pool.addColorStop(0.35, rgba(acid, 0.12));
-      pool.addColorStop(0.70, rgba(acid, 0.03));
-      pool.addColorStop(1, 'rgba(0,0,0,0)');
-      tctx.fillStyle = pool;
-      tctx.beginPath();
-      tctx.arc(0, 0, maxR * 0.78, 0, Math.PI * 2);
-      tctx.fill();
-      var core = tctx.createRadialGradient(0, 0, 0, 0, 0, maxR * 0.30);
-      core.addColorStop(0, 'rgba(255,255,255,1)');
-      core.addColorStop(0.10, 'rgba(255,255,255,1)');
-      core.addColorStop(0.20, rgba(acid, 0.92));
-      core.addColorStop(0.40, rgba(acid, 0.46));
-      core.addColorStop(0.66, rgba(acid, 0.14));
+      tctx.globalCompositeOperation = 'source-over';
+      var soft = document.createElement('canvas');
+      soft.width = W;
+      soft.height = H;
+      var sctx = soft.getContext('2d');
+      var softBlur = false;
+      try {
+        sctx.filter = 'blur(2px)';
+        softBlur = sctx.filter === 'blur(2px)';
+        sctx.filter = 'none';
+      } catch (e) {
+        softBlur = false;
+      }
+      tctx.drawImage(ringCv, 0, 0);
+      tctx.globalCompositeOperation = 'lighter';
+      tctx.globalAlpha = 0.34;
+      tctx.drawImage(ringCv, 0, 0);
+      tctx.globalAlpha = 1;
+
+      /* bloom: three blurred copies of the trail layer stacked up */
+      var bloom = document.createElement('canvas');
+      bloom.width = W;
+      bloom.height = H;
+      var bctx = bloom.getContext('2d');
+      var canBlur = false;
+      try {
+        bctx.filter = 'blur(2px)';
+        canBlur = bctx.filter === 'blur(2px)';
+        bctx.filter = 'none';
+      } catch (e) {
+        canBlur = false;
+      }
+      if (canBlur) {
+        var passes = [[4, 0.58], [13, 0.40], [34, 0.28]];
+        for (var p = 0; p < passes.length; p++) {
+          bctx.setTransform(1, 0, 0, 1, 0, 0);
+          bctx.clearRect(0, 0, W, H);
+          bctx.filter = 'blur(' + (passes[p][0] * scale).toFixed(2) + 'px)';
+          bctx.drawImage(ringCv, 0, 0);
+          bctx.filter = 'none';
+          tctx.globalAlpha = passes[p][1];
+          tctx.drawImage(bloom, 0, 0);
+        }
+        tctx.globalAlpha = 1;
+      }
+      tctx.restore();
+
+      /* hot core under the trunk */
+      tctx.save();
+      tctx.globalCompositeOperation = 'lighter';
+      tctx.translate(cx, cy);
+      tctx.scale(1, squash);
+      var core = tctx.createRadialGradient(0, 0, 0, 0, 0, discR * 0.115);
+      core.addColorStop(0, 'rgba(255,255,255,0.95)');
+      core.addColorStop(0.30, 'rgba(255,244,226,0.60)');
+      core.addColorStop(0.62, 'rgba(255,186,126,0.24)');
       core.addColorStop(1, 'rgba(0,0,0,0)');
       tctx.fillStyle = core;
       tctx.beginPath();
-      tctx.arc(0, 0, maxR * 0.30, 0, Math.PI * 2);
+      tctx.arc(0, 0, discR * 0.115, 0, TAU);
       tctx.fill();
-      var streak = tctx.createLinearGradient(-maxR * 0.75, 0, maxR * 0.75, 0);
-      streak.addColorStop(0, 'rgba(0,0,0,0)');
-      streak.addColorStop(0.34, rgba(acid, 0.10));
-      streak.addColorStop(0.5, 'rgba(255,255,255,0.30)');
-      streak.addColorStop(0.66, rgba(acid, 0.10));
-      streak.addColorStop(1, 'rgba(0,0,0,0)');
-      tctx.fillStyle = streak;
-      tctx.beginPath();
-      tctx.ellipse(0, 0, maxR * 0.75, maxR * 0.035, 0, 0, Math.PI * 2);
-      tctx.fill();
-      tctx.beginPath();
-      tctx.strokeStyle = 'rgba(255,255,255,0.5)';
-      tctx.lineWidth = 1.6 * scale;
-      tctx.arc(0, 0, maxR * 0.105, 0, Math.PI * 2);
-      tctx.stroke();
-      tctx.restore();
       tctx.restore();
 
-      comets = [
-        { rad: rings[8].rad, sq: rings[8].sq, dir: 1, speed: 0.05, len: 0.7, col: '#ffffff', a: 0.30, w: 1.4 * scale },
-        { rad: rings[15].rad, sq: rings[15].sq, dir: -1, speed: 0.03, len: 0.5, col: acid, a: 0.20, w: 1.1 * scale }
-      ];
-
+      /* the bright streak running across the light plane */
       tctx.save();
       tctx.globalCompositeOperation = 'lighter';
-      var crownGlow = tctx.createRadialGradient(cx, cy - H * 0.34, 0, cx, cy - H * 0.34, H * 0.72);
-      crownGlow.addColorStop(0, rgba(acid, 0.10));
-      crownGlow.addColorStop(0.45, rgba(acid, 0.04));
-      crownGlow.addColorStop(1, 'rgba(0,0,0,0)');
-      tctx.fillStyle = crownGlow;
-      tctx.fillRect(0, 0, W, H);
+      var streak = tctx.createLinearGradient(0, 0, W, 0);
+      streak.addColorStop(0, 'rgba(60,90,150,0)');
+      streak.addColorStop(0.12, 'rgba(140,180,255,0.10)');
+      streak.addColorStop(0.36, 'rgba(200,222,255,0.24)');
+      streak.addColorStop(0.50, 'rgba(255,255,255,0.34)');
+      streak.addColorStop(0.64, 'rgba(200,222,255,0.24)');
+      streak.addColorStop(0.88, 'rgba(140,180,255,0.10)');
+      streak.addColorStop(1, 'rgba(60,90,150,0)');
+      tctx.fillStyle = streak;
+      var sh = Math.max(1.0, H * 0.007);
+      var rows = [[1, 1], [3.0, 0.40], [7.0, 0.18]];
+      for (var q = 0; q < rows.length; q++) {
+        tctx.globalAlpha = rows[q][1];
+        tctx.fillRect(0, cy + fieldHalf * 0.52 - sh * rows[q][0] * 0.5, W, sh * rows[q][0]);
+      }
+      tctx.globalAlpha = 1;
       tctx.restore();
 
-      drawTree(cx, cy, H * 0.52, rand);
+      drawTree(cx, cy, cy - H * 0.02, rand);
 
+      /* film grain */
       var noise = document.createElement('canvas');
-      noise.width = noise.height = 128;
+      noise.width = noise.height = 160;
       var nctx = noise.getContext('2d');
-      var img = nctx.createImageData(128, 128);
+      var img = nctx.createImageData(160, 160);
       for (var n = 0; n < img.data.length; n += 4) {
-        var v = 90 + (rand() - 0.5) * 170;
+        var v = 128 + (rand() - 0.5) * 255;
         img.data[n] = img.data[n + 1] = img.data[n + 2] = v;
-        img.data[n + 3] = 30;
+        img.data[n + 3] = 255;
       }
       nctx.putImageData(img, 0, 0);
       tctx.save();
       tctx.globalCompositeOperation = 'lighter';
-      tctx.globalAlpha = 0.35;
+      tctx.globalAlpha = 0.05;
       tctx.fillStyle = tctx.createPattern(noise, 'repeat');
+      tctx.fillRect(0, 0, W, H);
+      tctx.setTransform(2, 0, 0, 2, 0, 0);
+      tctx.globalAlpha = 0.035;
+      tctx.fillStyle = tctx.createPattern(noise, 'repeat');
+      tctx.fillRect(0, 0, W / 2, H / 2);
+      tctx.restore();
+
+      /* vignette */
+      tctx.save();
+      tctx.setTransform(1, 0, 0, 1, 0, 0);
+      tctx.globalCompositeOperation = 'source-over';
+      var vg = tctx.createRadialGradient(cx, cy - H * 0.10, Math.min(W, H) * 0.10, cx, cy - H * 0.10, Math.max(W, H) * 0.66);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(0.50, 'rgba(0,0,0,0.16)');
+      vg.addColorStop(1, 'rgba(0,0,0,0.76)');
+      tctx.fillStyle = vg;
       tctx.fillRect(0, 0, W, H);
       tctx.restore();
 
-      var vig = tctx.createRadialGradient(cx, cy, maxR * 0.2, cx, cy, maxR * 1.55);
-      vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(1, 'rgba(0,0,0,0.55)');
-      tctx.fillStyle = vig;
-      tctx.fillRect(0, 0, W, H);
+      comets = [
+        { rad: maxR * 0.78, dir: 1, speed: 0.045, len: 0.8, col: '#eaf3ff', a: 0.13, w: 1.1 * scale },
+        { rad: maxR * 0.40, dir: -1, speed: 0.03, len: 0.55, col: '#ffe3c4', a: 0.09, w: 0.9 * scale }
+      ];
 
       cv.width = W;
       cv.height = H;
+    }
+
+    function hexA(hex, a) {
+      var h = String(hex).replace('#', '');
+      var n = parseInt(h, 16);
+      return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
     }
 
     function paint(now) {
@@ -4858,7 +5205,8 @@
       var rot = reduce ? 0 : Math.sin(t * 0.05) * 0.007;
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = '#070709';
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#08080a';
       ctx.fillRect(0, 0, W, H);
 
       ctx.save();
@@ -4876,12 +5224,12 @@
           var head = t * c.speed * c.dir + ci * 2.1;
           ctx.save();
           ctx.translate(cx, cy);
-          ctx.scale(1, c.sq);
+          ctx.scale(1, squash);
           for (var k = 0; k < 7; k++) {
             var from = head - c.len * (k / 7);
             var to = head - c.len * ((k + 1) / 7);
             ctx.beginPath();
-            ctx.strokeStyle = rgba(c.col, c.a * (1 - k / 7) * 0.55);
+            ctx.strokeStyle = hexA(c.col, c.a * (1 - k / 7) * 0.6);
             ctx.lineWidth = c.w;
             ctx.arc(0, 0, c.rad, Math.min(from, to), Math.max(from, to));
             ctx.stroke();
@@ -4945,13 +5293,6 @@
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(rebuild, 180);
     });
-
-    if ('MutationObserver' in window) {
-      new MutationObserver(rebuild).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme', 'class']
-      });
-    }
   })();
 </script>
 </body>
