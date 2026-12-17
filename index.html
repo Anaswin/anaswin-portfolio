@@ -4748,6 +4748,12 @@
     var TAU = Math.PI * 2;
     var tex = document.createElement('canvas');
     var tctx = tex.getContext('2d');
+    var leafCv = document.createElement('canvas');
+    var lctx = leafCv.getContext('2d');
+    var coreCv = document.createElement('canvas');
+    var cctx = coreCv.getContext('2d');
+    var grainCv = document.createElement('canvas');
+    var gctx = grainCv.getContext('2d');
     var W = 1, H = 1, scale = 1, cx = 0, cy = 0, maxR = 0, discR = 0, fieldHalf = 0, squash = 0.12;
     var comets = [];
     var visible = false, raf = 0, lastFrame = 0, t0 = 0;
@@ -4762,14 +4768,14 @@
       [0.200, [242, 176, 130]],
       [0.245, [246, 138, 88]],
       [0.280, [242, 96, 66]],
-      [0.305, [222, 40, 30]],
-      [0.335, [206, 20, 38]],
-      [0.375, [192, 15, 40]],
-      [0.415, [172, 15, 38]],
-      [0.450, [140, 18, 32]],
+      [0.305, [206, 30, 26]],
+      [0.335, [196, 14, 34]],
+      [0.375, [182, 10, 34]],
+      [0.415, [160, 10, 32]],
+      [0.450, [124, 12, 28]],
       [0.478, [112, 26, 36]],
-      [0.500, [42, 16, 24]],
-      [0.535, [9, 4, 12]],
+      [0.500, [30, 10, 18]],
+      [0.545, [7, 3, 10]],
       [0.575, [16, 22, 38]],
       [0.605, [26, 36, 56]],
       [0.640, [70, 90, 120]],
@@ -4777,8 +4783,8 @@
       [0.705, [170, 184, 206]],
       [0.722, [204, 214, 228]],
       [0.748, [126, 140, 170]],
-      [0.790, [60, 82, 112]],
-      [0.845, [32, 48, 76]],
+      [0.790, [52, 76, 116]],
+      [0.845, [26, 44, 84]],
       [0.900, [18, 26, 46]],
       [0.950, [11, 15, 28]],
       [1.000, [5, 5, 11]]
@@ -4821,66 +4827,86 @@
       };
     }
 
-    function drawTree(bx, by, height, rand) {
-      var crownY = by - height * 0.66;
-      var rx = Math.min(discR * 0.74, height * 1.12);
-      var ry = height * 0.40;
+    function canopyBox(bx, by, height) {
+      return {
+        crownY: by - height * 0.66,
+        rx: Math.min(discR * 0.74, height * 1.12),
+        ry: height * 0.40
+      };
+    }
 
-      function envelope() {
-        var ang = rand() * TAU;
-        var rr = 0.10 + 0.90 * Math.sqrt(rand());
-        var wob = 0.86 + 0.11 * Math.sin(ang * 3.1 + 1.2) + 0.04 * Math.sin(ang * 7.3);
-        return {
-          rr: rr,
-          x: bx + Math.cos(ang) * rx * rr * wob,
-          y: crownY + Math.sin(ang) * ry * rr * (0.95 + 0.05 * Math.sin(ang * 5.0))
-        };
-      }
+    function leafPoint(env, bx, rand) {
+      var ang = rand() * TAU;
+      var rr = 0.10 + 0.90 * Math.sqrt(rand());
+      var wob = 0.86 + 0.11 * Math.sin(ang * 3.1 + 1.2) + 0.04 * Math.sin(ang * 7.3);
+      return {
+        rr: rr,
+        x: bx + Math.cos(ang) * env.rx * rr * wob,
+        y: env.crownY + Math.sin(ang) * env.ry * rr * (0.95 + 0.05 * Math.sin(ang * 5.0))
+      };
+    }
 
-      tctx.save();
-      tctx.lineCap = 'round';
-
-      /* the volume of the canopy, mottled rather than a hard silhouette */
-      tctx.globalCompositeOperation = 'source-over';
+    /* the dark volume of the canopy, painted into the still plate */
+    function drawCanopyMass(g, bx, by, height, rand) {
+      var env = canopyBox(bx, by, height);
+      g.save();
+      g.globalCompositeOperation = 'source-over';
       for (var m = 0; m < 2200; m++) {
-        var p1 = envelope();
-        if (rand() > 0.30 + 0.66 * (1 - p1.rr)) continue;
+        var pt = leafPoint(env, bx, rand);
+        if (rand() > 0.30 + 0.66 * (1 - pt.rr)) continue;
         var sm = (2.4 + rand() * 8.0) * Math.max(0.5, scale * 0.7);
-        tctx.fillStyle = 'rgba(3,3,5,' + (0.10 + rand() * 0.24).toFixed(3) + ')';
-        tctx.beginPath();
-        tctx.arc(p1.x, p1.y, sm, 0, TAU);
-        tctx.fill();
+        g.fillStyle = 'rgba(3,3,5,' + (0.10 + rand() * 0.24).toFixed(3) + ')';
+        g.beginPath();
+        g.arc(pt.x, pt.y, sm, 0, TAU);
+        g.fill();
       }
+      g.restore();
+    }
 
-      /* leaves catching the light */
-      tctx.globalCompositeOperation = 'lighter';
-      for (var i = 0; i < 9000; i++) {
-        var p2 = envelope();
-        if (rand() > 0.26 + 0.68 * (1 - p2.rr)) continue;
-        var warm = rand();
-        var cr = 196 + 46 * warm;
-        var cg = 202 + 34 * warm;
-        var cb = 210 + 26 * (1 - warm);
-        var sz = (0.35 + rand() * 1.0) * Math.max(0.6, scale * 0.8);
-        tctx.fillStyle = 'rgba(' + (cr | 0) + ',' + (cg | 0) + ',' + (cb | 0) + ',' + (0.04 + rand() * 0.20).toFixed(3) + ')';
-        tctx.beginPath();
-        tctx.arc(p2.x, p2.y, sz, 0, TAU);
-        tctx.fill();
+    /* the leaves that catch the light, on their own layer so they can shimmer */
+    function drawLeaves(g, bx, by, height, rand) {
+      var env = canopyBox(bx, by, height);
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      var i, pt, warm, sz;
+      for (i = 0; i < 9000; i++) {
+        pt = leafPoint(env, bx, rand);
+        if (rand() > 0.26 + 0.68 * (1 - pt.rr)) continue;
+        warm = rand();
+        sz = (0.35 + rand() * 1.0) * Math.max(0.6, scale * 0.8);
+        g.fillStyle = 'rgba(' + ((196 + 46 * warm) | 0) + ',' + ((202 + 34 * warm) | 0) + ',' + ((210 + 26 * (1 - warm)) | 0) + ',' + (0.05 + rand() * 0.22).toFixed(3) + ')';
+        g.beginPath();
+        g.arc(pt.x, pt.y, sz, 0, TAU);
+        g.fill();
       }
+      for (i = 0; i < 2600; i++) {
+        pt = leafPoint(env, bx, rand);
+        if (rand() > 0.16 + 0.64 * (1 - pt.rr)) continue;
+        sz = (0.30 + rand() * 0.9) * Math.max(0.6, scale * 0.8);
+        g.fillStyle = 'rgba(212,220,230,' + (0.04 + rand() * 0.16).toFixed(3) + ')';
+        g.beginPath();
+        g.arc(pt.x, pt.y, sz, 0, TAU);
+        g.fill();
+      }
+      g.restore();
+    }
 
-      /* then the tree itself, dark against the glow */
-      tctx.globalCompositeOperation = 'source-over';
-      tctx.strokeStyle = 'rgba(2,2,4,0.88)';
+    /* trunk, limbs and the shadow pooled under it */
+    function drawBranches(g, bx, by, height, rand) {
+      g.save();
+      g.lineCap = 'round';
+      g.globalCompositeOperation = 'source-over';
+      g.strokeStyle = 'rgba(2,2,4,0.88)';
 
       function branch(x, y, len, ang, w, depth) {
         if (depth <= 0 || len < height * 0.003) return;
         var nx = x + Math.cos(ang) * len;
         var ny = y - Math.sin(ang) * len;
-        tctx.lineWidth = Math.max(0.35, w);
-        tctx.beginPath();
-        tctx.moveTo(x, y);
-        tctx.lineTo(nx, ny);
-        tctx.stroke();
+        g.lineWidth = Math.max(0.35, w);
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(nx, ny);
+        g.stroke();
         var kids = depth > 8 ? 2 : (rand() > 0.22 ? 2 : 3);
         for (var i = 0; i < kids; i++) {
           var side = i === 0 ? 1 : (i === 1 ? -1 : (rand() > 0.5 ? 1 : -1));
@@ -4890,17 +4916,15 @@
         }
       }
 
-      /* trunk, flaring where it meets the light */
-      tctx.beginPath();
-      tctx.moveTo(bx - height * 0.016, by + height * 0.012);
-      tctx.lineTo(bx - height * 0.028, by - height * 0.15);
-      tctx.lineTo(bx + height * 0.028, by - height * 0.15);
-      tctx.lineTo(bx + height * 0.016, by + height * 0.012);
-      tctx.closePath();
-      tctx.fillStyle = 'rgba(2,2,4,0.97)';
-      tctx.fill();
+      g.beginPath();
+      g.moveTo(bx - height * 0.016, by + height * 0.012);
+      g.lineTo(bx - height * 0.028, by - height * 0.15);
+      g.lineTo(bx + height * 0.028, by - height * 0.15);
+      g.lineTo(bx + height * 0.016, by + height * 0.012);
+      g.closePath();
+      g.fillStyle = 'rgba(2,2,4,0.97)';
+      g.fill();
 
-      /* limbs fanning out from the crown of the trunk */
       var limbs = [-1.15, -0.74, -0.32, 0.32, 0.74, 1.15];
       for (var l = 0; l < limbs.length; l++) {
         branch(
@@ -4913,26 +4937,11 @@
         );
       }
 
-      /* a last scatter of lit leaves in front of the branches */
-      tctx.globalCompositeOperation = 'lighter';
-      for (var k = 0; k < 2600; k++) {
-        var p3 = envelope();
-        if (rand() > 0.16 + 0.64 * (1 - p3.rr)) continue;
-        var sz3 = (0.30 + rand() * 0.9) * Math.max(0.6, scale * 0.8);
-        tctx.fillStyle = 'rgba(210,218,228,' + (0.03 + rand() * 0.14).toFixed(3) + ')';
-        tctx.beginPath();
-        tctx.arc(p3.x, p3.y, sz3, 0, TAU);
-        tctx.fill();
-      }
-
-      /* shadow pooling under the trunk */
-      tctx.globalCompositeOperation = 'source-over';
-      tctx.fillStyle = 'rgba(2,2,4,0.45)';
-      tctx.beginPath();
-      tctx.ellipse(bx, by + height * 0.008, height * 0.075, height * 0.020, 0, 0, TAU);
-      tctx.fill();
-
-      tctx.restore();
+      g.fillStyle = 'rgba(2,2,4,0.45)';
+      g.beginPath();
+      g.ellipse(bx, by + height * 0.008, height * 0.075, height * 0.020, 0, 0, TAU);
+      g.fill();
+      g.restore();
     }
 
     function build() {
@@ -5017,8 +5026,8 @@
 
       /* the ring structure: alternating light and dark bands, like a record */
       rctx.globalCompositeOperation = 'source-over';
-      for (i2 = 0; i2 < 190; i2++) {
-        t2 = 0.06 + 0.94 * Math.pow(rand(), 0.80);
+      for (i2 = 0; i2 < 300; i2++) {
+        t2 = 0.06 + 0.94 * Math.pow(rand(), 0.62);
         r2 = maxR * (t2 + (rand() - 0.5) * 0.004);
         c2 = ramp(t2);
         var isBright = rand() > 0.42;
@@ -5111,22 +5120,6 @@
       }
       tctx.restore();
 
-      /* hot core under the trunk */
-      tctx.save();
-      tctx.globalCompositeOperation = 'lighter';
-      tctx.translate(cx, cy);
-      tctx.scale(1, squash);
-      var core = tctx.createRadialGradient(0, 0, 0, 0, 0, discR * 0.115);
-      core.addColorStop(0, 'rgba(255,255,255,0.95)');
-      core.addColorStop(0.30, 'rgba(255,244,226,0.60)');
-      core.addColorStop(0.62, 'rgba(255,186,126,0.24)');
-      core.addColorStop(1, 'rgba(0,0,0,0)');
-      tctx.fillStyle = core;
-      tctx.beginPath();
-      tctx.arc(0, 0, discR * 0.115, 0, TAU);
-      tctx.fill();
-      tctx.restore();
-
       /* the bright streak running across the light plane */
       tctx.save();
       tctx.globalCompositeOperation = 'lighter';
@@ -5134,7 +5127,7 @@
       streak.addColorStop(0, 'rgba(60,90,150,0)');
       streak.addColorStop(0.12, 'rgba(140,180,255,0.10)');
       streak.addColorStop(0.36, 'rgba(200,222,255,0.24)');
-      streak.addColorStop(0.50, 'rgba(255,255,255,0.34)');
+      streak.addColorStop(0.50, 'rgba(255,255,255,0.26)');
       streak.addColorStop(0.64, 'rgba(200,222,255,0.24)');
       streak.addColorStop(0.88, 'rgba(140,180,255,0.10)');
       streak.addColorStop(1, 'rgba(60,90,150,0)');
@@ -5148,9 +5141,52 @@
       tctx.globalAlpha = 1;
       tctx.restore();
 
-      drawTree(cx, cy, cy - H * 0.02, rand);
+      /* tree: canopy volume and branches stay in the plate */
+      var treeH = cy - H * 0.02;
+      drawCanopyMass(tctx, cx, cy, treeH, rand);
+      drawBranches(tctx, cx, cy, treeH, rand);
 
-      /* film grain */
+      /* vignette */
+      tctx.save();
+      tctx.globalCompositeOperation = 'source-over';
+      var vg = tctx.createRadialGradient(cx, cy - H * 0.10, Math.min(W, H) * 0.10, cx, cy - H * 0.10, Math.max(W, H) * 0.66);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(0.50, 'rgba(0,0,0,0.16)');
+      vg.addColorStop(1, 'rgba(0,0,0,0.76)');
+      tctx.fillStyle = vg;
+      tctx.fillRect(0, 0, W, H);
+      tctx.restore();
+
+      /* leaves, hot core and grain each get their own layer so they can move */
+      leafCv.width = W;
+      leafCv.height = H;
+      lctx.setTransform(1, 0, 0, 1, 0, 0);
+      lctx.clearRect(0, 0, W, H);
+      drawLeaves(lctx, cx, cy, treeH, rand);
+
+      coreCv.width = W;
+      coreCv.height = H;
+      cctx.setTransform(1, 0, 0, 1, 0, 0);
+      cctx.clearRect(0, 0, W, H);
+      cctx.save();
+      cctx.globalCompositeOperation = 'lighter';
+      cctx.translate(cx, cy);
+      cctx.scale(1, squash);
+      var core = cctx.createRadialGradient(0, 0, 0, 0, 0, discR * 0.115);
+      core.addColorStop(0, 'rgba(255,255,255,0.95)');
+      core.addColorStop(0.30, 'rgba(255,244,226,0.60)');
+      core.addColorStop(0.62, 'rgba(255,186,126,0.24)');
+      core.addColorStop(1, 'rgba(0,0,0,0)');
+      cctx.fillStyle = core;
+      cctx.beginPath();
+      cctx.arc(0, 0, discR * 0.115, 0, TAU);
+      cctx.fill();
+      cctx.restore();
+
+      grainCv.width = W;
+      grainCv.height = H;
+      gctx.setTransform(1, 0, 0, 1, 0, 0);
+      gctx.clearRect(0, 0, W, H);
       var noise = document.createElement('canvas');
       noise.width = noise.height = 160;
       var nctx = noise.getContext('2d');
@@ -5161,33 +5197,24 @@
         img.data[n + 3] = 255;
       }
       nctx.putImageData(img, 0, 0);
-      tctx.save();
-      tctx.globalCompositeOperation = 'lighter';
-      tctx.globalAlpha = 0.05;
-      tctx.fillStyle = tctx.createPattern(noise, 'repeat');
-      tctx.fillRect(0, 0, W, H);
-      tctx.setTransform(2, 0, 0, 2, 0, 0);
-      tctx.globalAlpha = 0.035;
-      tctx.fillStyle = tctx.createPattern(noise, 'repeat');
-      tctx.fillRect(0, 0, W / 2, H / 2);
-      tctx.restore();
+      gctx.save();
+      gctx.globalCompositeOperation = 'lighter';
+      gctx.globalAlpha = 0.05;
+      gctx.fillStyle = gctx.createPattern(noise, 'repeat');
+      gctx.fillRect(0, 0, W, H);
+      gctx.setTransform(2, 0, 0, 2, 0, 0);
+      gctx.globalAlpha = 0.035;
+      gctx.fillStyle = gctx.createPattern(noise, 'repeat');
+      gctx.fillRect(0, 0, W / 2, H / 2);
+      gctx.restore();
 
-      /* vignette */
+      /* the grain is static, so bake it into the plate once instead of blending it every frame */
       tctx.save();
       tctx.setTransform(1, 0, 0, 1, 0, 0);
-      tctx.globalCompositeOperation = 'source-over';
-      var vg = tctx.createRadialGradient(cx, cy - H * 0.10, Math.min(W, H) * 0.10, cx, cy - H * 0.10, Math.max(W, H) * 0.66);
-      vg.addColorStop(0, 'rgba(0,0,0,0)');
-      vg.addColorStop(0.50, 'rgba(0,0,0,0.16)');
-      vg.addColorStop(1, 'rgba(0,0,0,0.76)');
-      tctx.fillStyle = vg;
-      tctx.fillRect(0, 0, W, H);
+      tctx.globalCompositeOperation = 'lighter';
+      tctx.globalAlpha = 1;
+      tctx.drawImage(grainCv, 0, 0);
       tctx.restore();
-
-      comets = [
-        { rad: maxR * 0.78, dir: 1, speed: 0.045, len: 0.8, col: '#eaf3ff', a: 0.13, w: 1.1 * scale },
-        { rad: maxR * 0.40, dir: -1, speed: 0.03, len: 0.55, col: '#ffe3c4', a: 0.09, w: 0.9 * scale }
-      ];
 
       cv.width = W;
       cv.height = H;
@@ -5199,13 +5226,43 @@
       return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
     }
 
+    /* light running around the rings */
+    function sweep(t) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.translate(cx, cy);
+      ctx.scale(1, squash);
+      ctx.lineCap = 'round';
+      var bands = [[0.60, [255, 236, 212]], [0.72, [214, 232, 255]], [0.83, [186, 212, 252]], [0.93, [150, 186, 240]]];
+      for (var b = 0; b < bands.length; b++) {
+        var rad = maxR * bands[b][0];
+        var ph = t * 0.22 * (b % 2 === 0 ? 1 : -1) + b * 1.6;
+        var col = bands[b][1];
+        for (var s = 0; s < 18; s++) {
+          var a0 = s / 18 * TAU;
+          var a1 = (s + 1) / 18 * TAU + 0.05;
+          var mid = (a0 + a1) / 2;
+          var lobe = Math.pow(Math.max(0, Math.cos(mid - ph)), 3.0);
+          if (lobe < 0.02) continue;
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.55 * lobe).toFixed(3) + ')';
+          ctx.lineWidth = 3.2 * scale * (0.5 + 0.9 * lobe);
+          ctx.arc(0, 0, rad, a0, a1);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
     function paint(now) {
       var t = (now - t0) / 1000;
-      var drift = reduce ? 0 : Math.sin(t * 0.07) * W * 0.008;
-      var rot = reduce ? 0 : Math.sin(t * 0.05) * 0.007;
+      var drift = reduce ? 0 : (Math.sin(t * 0.055) * W * 0.020 + Math.sin(t * 0.019) * W * 0.008);
+      var rot = reduce ? 0 : Math.sin(t * 0.030) * 0.013;
+      var breathe = reduce ? 1 : 1 + Math.sin(t * 0.19) * 0.014;
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
       ctx.fillStyle = '#08080a';
       ctx.fillRect(0, 0, W, H);
 
@@ -5214,29 +5271,35 @@
       ctx.rotate(rot);
       ctx.translate(-W / 2, -H / 2);
       ctx.translate(-W * 0.04 + drift, -H * 0.06);
-      ctx.scale(1.08, 1.12);
+      ctx.scale(1.08 * breathe, 1.12 * breathe);
       ctx.drawImage(tex, 0, 0);
 
       if (!reduce) {
+        /* the canopy shimmers like leaves in a light breeze */
         ctx.globalCompositeOperation = 'lighter';
-        ctx.lineCap = 'round';
-        comets.forEach(function (c, ci) {
-          var head = t * c.speed * c.dir + ci * 2.1;
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.scale(1, squash);
-          for (var k = 0; k < 7; k++) {
-            var from = head - c.len * (k / 7);
-            var to = head - c.len * ((k + 1) / 7);
-            ctx.beginPath();
-            ctx.strokeStyle = hexA(c.col, c.a * (1 - k / 7) * 0.6);
-            ctx.lineWidth = c.w;
-            ctx.arc(0, 0, c.rad, Math.min(from, to), Math.max(from, to));
-            ctx.stroke();
-          }
-          ctx.restore();
-        });
+        var sway = Math.sin(t * 0.42) * W * 0.0016;
+        var rise = Math.sin(t * 0.63) * H * 0.004;
+        ctx.globalAlpha = 0.50 + 0.40 * Math.sin(t * 0.80);
+        ctx.drawImage(leafCv, sway, rise);
+        ctx.globalAlpha = 0.34 + 0.36 * Math.sin(t * 0.80 + 2.1);
+        ctx.drawImage(leafCv, sway * 1.8, -rise * 0.8);
+        ctx.globalAlpha = 1;
+
+        /* the hot core and its bloom pulse */
+        ctx.save();
+        ctx.translate(cx, cy);
+        var pulse = 1 + 0.060 * Math.sin(t * 0.45);
+        ctx.scale(pulse, pulse);
+        ctx.translate(-cx, -cy);
+        ctx.globalAlpha = 0.70 + 0.45 * Math.sin(t * 0.45);
+        ctx.drawImage(coreCv, 0, 0);
+        ctx.restore();
+        ctx.globalAlpha = 1;
+
+        /* and the light travels around the tree */
+        sweep(t);
       }
+
       ctx.restore();
       ctx.globalCompositeOperation = 'source-over';
     }
